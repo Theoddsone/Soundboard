@@ -1,241 +1,261 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Âm Thanh Phương Tiện QR</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background-color: #121212;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            text-align: center;
-        }
-        /* Màn hình hiển thị khi quét đúng mã QR của 1 xe */
-        #qr-player {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            background: #1e1e24;
-            padding: 40px 30px;
-            border-radius: 24px;
-            border: 2px solid #333;
-            max-width: 350px;
-            width: 100%;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        .big-icon { font-size: 90px; margin-bottom: 10px; }
-        .vehicle-title { font-size: 28px; font-weight: bold; margin-bottom: 25px; }
-        .action-btn {
-            width: 100%;
-            padding: 18px;
-            font-size: 20px;
-            font-weight: bold;
-            color: white;
-            background-color: #e63946;
-            border: none;
-            border-radius: 16px;
-            cursor: pointer;
-            box-shadow: 0 0 20px rgba(230, 57, 70, 0.5);
-        }
-        .action-btn.playing {
-            background-color: #2a9d8f;
-            box-shadow: 0 0 20px rgba(42, 157, 143, 0.5);
-        }
-        .back-link {
-            margin-top: 25px;
-            color: #888;
-            text-decoration: underline;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        /* Màn hình danh sách tổng hợp (khi vào link gốc không có đuôi QR) */
-        #menu-board {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            width: 100%;
-            max-width: 400px;
-        }
-        .card {
-            background: #27272a;
-            padding: 20px;
-            border-radius: 16px;
-            cursor: pointer;
-            border: 1px solid #3f3f46;
-        }
-        .card span { font-size: 40px; display: block; margin-bottom: 8px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard QR Song Ngữ</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Thư viện tạo mã QR nhẹ (chỉ dùng ở chế độ Nhà phát triển) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script>
 </head>
 <body>
-
-    <!-- Giao diện khi quét từ mã QR -->
-    <div id="qr-player">
-        <div class="big-icon" id="qr-icon">🚒</div>
-        <div class="vehicle-title" id="qr-name">Xe Cứu Hỏa</div>
-        <button class="action-btn" id="qr-btn" onclick="toggleCurrentSound()">🔊 BẤM ĐỂ PHÁT TIẾNG</button>
-        <div class="back-link" onclick="showAllVehicles()">Xem tất cả phương tiện khác</div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btn-home" class="btn btn-home" title="Về màn hình chính">
+        🏠 Trang chủ
+      </button>
     </div>
+    <div class="topbar-center">
+      <span class="brand-title">Flashcard QR</span>
+      <span id="server-badge" class="badge badge-offline" title="Trạng thái kết nối máy chủ">Cục bộ</span>
+    </div>
+    <div class="topbar-right">
+      <button id="btn-open-unlock" class="btn btn-outline" title="Quét hoặc nhập mã thêm bộ thẻ mới">
+        📷 Thêm bộ
+      </button>
+      <button id="btn-open-dev" class="btn btn-dev" title="Chế độ nhà phát triển">
+        🛠️ Dev
+      </button>
+    </div>
+  </header>
 
-    <!-- Giao diện danh sách tất cả các xe -->
-    <div id="menu-container">
-        <h2>🚦 Chọn Phương Tiện</h2>
-        <div id="menu-board">
-            <div class="card" onclick="openVehicle('cuuhoa')"><span>🚒</span>Xe Cứu Hỏa</div>
-            <div class="card" onclick="openVehicle('canhsat')"><span>🚓</span>Xe Cảnh Sát</div>
-            <div class="card" onclick="openVehicle('cuuthuong')"><span>🚑</span>Xe Cứu Thương</div>
-            <div class="card" onclick="openVehicle('tauhoa')"><span>🚂</span>Còi Tàu Hỏa</div>
+  <main class="container">
+    <!-- MÀN HÌNH CHÍNH (HOME) -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <h1>Chọn bộ Flashcard cho bé</h1>
+        <p>Chạm vào một chủ đề bên dưới để học từ vựng song ngữ Anh – Việt, hoặc quét mã QR trên thẻ giấy để mở trực tiếp.</p>
+      </div>
+
+      <div id="deck-grid" class="deck-grid">
+        <!-- Render danh sách bộ thẻ bằng JS -->
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH XEM THẺ (CARD VIEW) -->
+    <section id="view-card" class="view">
+      <div class="card-header">
+        <button id="btn-back-home" class="btn btn-secondary">← Về trang chủ</button>
+        <div class="deck-progress">
+          <span id="current-deck-name" class="deck-pill">Chủ đề</span>
+          <span id="card-counter" class="counter-text">1 / 10</span>
         </div>
+      </div>
+
+      <div class="flashcard-stage">
+        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Nhấn để lật thẻ">
+          <!-- MẶT TRƯỚC: HÌNH ẢNH -->
+          <div class="card-face card-front">
+            <div class="face-label">Mặt trước • Hình ảnh</div>
+            <div id="card-visual" class="card-visual">
+              <!-- Ảnh upload hoặc emoji lớn -->
+            </div>
+            <div id="card-sound-cue" class="sound-cue"></div>
+            <div class="flip-hint">👆 Chạm vào thẻ để lật xem từ vựng</div>
+          </div>
+
+          <!-- MẶT SAU: TỪ VỰNG SONG NGỮ -->
+          <div class="card-face card-back">
+            <div class="face-label">Mặt sau • Từ vựng song ngữ</div>
+            <div class="vocab-block">
+              <h2 id="card-en" class="word-en">Fire truck</h2>
+              <div id="card-ipa" class="word-ipa">/ˈfaɪər trʌk/</div>
+              <div class="divider"></div>
+              <div id="card-vi" class="word-vi">Xe cứu hỏa</div>
+            </div>
+            <div class="audio-actions" onclick="event.stopPropagation()">
+              <button id="btn-speak-en" class="btn btn-primary btn-lg">
+                🔊 Phát âm Tiếng Anh
+              </button>
+              <button id="btn-play-sfx" class="btn btn-accent hidden">
+                🎵 Nghe âm thanh
+              </button>
+            </div>
+            <div class="flip-hint">👆 Chạm vào thẻ để lật lại hình</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-controls">
+        <button id="btn-prev" class="btn btn-secondary">← Thẻ trước</button>
+        <button id="btn-flip" class="btn btn-outline">🔄 Lật thẻ</button>
+        <button id="btn-quick-speak" class="btn btn-primary">🔊 Đọc (EN)</button>
+        <button id="btn-next" class="btn btn-secondary">Thẻ sau →</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: THÊM BỘ MỚI / QUÉT QR MỞ KHÓA -->
+  <div id="modal-unlock" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Thêm bộ Flashcard mới</h3>
+        <button class="btn-close" data-close="modal-unlock">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="help-text">
+          Khi mua bộ thẻ mới, bạn có thể dùng camera điện thoại quét trực tiếp mã QR trên hộp thẻ, hoặc nhập mã bộ thẻ / quét tại đây để thêm vào tài khoản.
+        </p>
+
+        <div class="form-group">
+          <label for="input-unlock-code">Nhập mã bộ thẻ (ví dụ: <code>animals-sea</code>)</label>
+          <div class="input-row">
+            <input id="input-unlock-code" type="text" placeholder="Nhập mã bộ hoặc dán link QR..." />
+            <button id="btn-unlock-submit" class="btn btn-primary">Thêm bộ</button>
+          </div>
+        </div>
+
+        <div class="qr-scanner-box">
+          <button id="btn-start-scan" class="btn btn-outline full-width">📷 Bật camera quét mã QR</button>
+          <video id="qr-video" class="qr-video hidden" playsinline></video>
+          <div id="scan-status" class="help-text"></div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <script>
-        const vehicles = {
-            cuuhoa: { name: 'Xe Cứu Hỏa', icon: '🚒' },
-            canhsat: { name: 'Xe Cảnh Sát', icon: '🚓' },
-            cuuthuong: { name: 'Xe Cứu Thương', icon: '🚑' },
-            tauhoa: { name: 'Còi Tàu Hỏa', icon: '🚂' }
-        };
+  <!-- MODAL: CHẾ ĐỘ NHÀ PHÁT TRIỂN (DEVELOPER) -->
+  <div id="modal-dev" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>🛠️ Chế độ Nhà phát triển</h3>
+        <button class="btn-close" data-close="modal-dev">✕</button>
+      </div>
 
-        let audioCtx = null;
-        let currentInterval = null;
-        let activeOscillators = [];
-        let isPlaying = false;
-        let currentType = null;
+      <!-- Màn hình nhập PIN -->
+      <div id="dev-auth" class="modal-body">
+        <p class="help-text">Nhập mã PIN Nhà phát triển để upload từ vựng, hình ảnh và tạo mã QR (Mặc định: <code>1234</code>).</p>
+        <div class="input-row">
+          <input id="input-dev-pin" type="password" placeholder="Nhập mã PIN..." />
+          <button id="btn-dev-login" class="btn btn-primary">Mở khóa</button>
+        </div>
+      </div>
 
-        // Kiểm tra đuôi link ?xe=... ngay khi mở web
-        window.onload = function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const xeParam = urlParams.get('xe');
+      <!-- Nội dung quản trị sau khi mở khóa -->
+      <div id="dev-panel" class="modal-body hidden">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-add-card">+ Thêm thẻ mới</button>
+          <button class="tab-btn" data-tab="tab-add-deck">+ Tạo bộ mới</button>
+          <button class="tab-btn" data-tab="tab-qr-gen">📱 Tạo mã QR in thẻ</button>
+        </div>
 
-            if (xeParam && vehicles[xeParam]) {
-                setupQRScreen(xeParam);
-                // Thử tự động phát (sẽ chạy ngay trên máy tính, hoặc nếu trình duyệt cho phép)
-                try {
-                    startSound(xeParam);
-                } catch (e) {
-                    console.log("Trình duyệt chặn autoplay, chờ người dùng bấm nút.");
-                }
-            }
-        };
+        <!-- TAB 1: THÊM THẺ MỚI -->
+        <form id="form-add-card" class="tab-content active">
+          <div class="form-group">
+            <label for="card-deck-select">Chọn bộ Flashcard</label>
+            <select id="card-deck-select" required></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-card-en">Từ tiếng Anh *</label>
+              <input id="input-card-en" type="text" placeholder="VD: Elephant" required />
+            </div>
+            <div class="form-group">
+              <label for="input-card-vi">Nghĩa tiếng Việt *</label>
+              <input id="input-card-vi" type="text" placeholder="VD: Con voi" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-card-ipa">Phiên âm IPA</label>
+              <input id="input-card-ipa" type="text" placeholder="VD: /ˈelɪfənt/" />
+            </div>
+            <div class="form-group">
+              <label for="input-card-soundtext">Từ tượng thanh (tùy chọn)</label>
+              <input id="input-card-soundtext" type="text" placeholder="VD: Ùm bò..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-card-image">Upload hình ảnh (PNG/JPG/SVG)</label>
+              <input id="input-card-image" type="file" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="input-card-emoji">Hoặc Emoji thay thế</label>
+              <input id="input-card-emoji" type="text" placeholder="🐘" value="🖼️" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="input-card-audio">Upload âm thanh thật (MP3/WAV - tùy chọn)</label>
+            <input id="input-card-audio" type="file" accept="audio/*" />
+          </div>
+          <button type="submit" class="btn btn-primary full-width">Lưu thẻ vào bộ</button>
+        </form>
 
-        function setupQRScreen(type) {
-            currentType = type;
-            document.getElementById('menu-container').style.display = 'none';
-            document.getElementById('qr-player').style.display = 'flex';
-            document.getElementById('qr-icon').innerText = vehicles[type].icon;
-            document.getElementById('qr-name').innerText = vehicles[type].name;
-        }
+        <!-- TAB 2: TẠO BỘ MỚI -->
+        <form id="form-add-deck" class="tab-content">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-deck-vi">Tên bộ (Tiếng Việt) *</label>
+              <input id="input-deck-vi" type="text" placeholder="VD: Động vật biển" required />
+            </div>
+            <div class="form-group">
+              <label for="input-deck-en">Tên bộ (Tiếng Anh) *</label>
+              <input id="input-deck-en" type="text" placeholder="VD: Sea Animals" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-deck-icon">Biểu tượng (Emoji)</label>
+              <input id="input-deck-icon" type="text" value="🐳" />
+            </div>
+            <div class="form-group">
+              <label for="input-deck-color">Màu chủ đề</label>
+              <input id="input-deck-color" type="color" value="#0891b2" />
+            </div>
+          </div>
+          <div class="form-group checkbox-group">
+            <input id="input-deck-locked" type="checkbox" />
+            <label for="input-deck-locked">
+              Ẩn trên trang chủ cho đến khi khách hàng quét mã QR mua thêm bộ này
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary full-width">Tạo bộ Flashcard mới</button>
+        </form>
 
-        function openVehicle(type) {
-            // Đổi URL mà không tải lại trang và phát tiếng luôn
-            window.history.pushState({}, '', '?xe=' + type);
-            setupQRScreen(type);
-            startSound(type);
-        }
+        <!-- TAB 3: TẠO MÃ QR -->
+        <div id="tab-qr-gen" class="tab-content">
+          <div class="form-group">
+            <label for="qr-type-select">Loại mã QR muốn tạo</label>
+            <select id="qr-type-select">
+              <option value="card">Mã QR cho từng thẻ (In lên Flashcard)</option>
+              <option value="deck">Mã QR mở khóa / thêm bộ mới (In lên hộp)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="qr-target-select">Chọn thẻ hoặc bộ thẻ</label>
+            <select id="qr-target-select"></select>
+          </div>
+          <div class="form-group">
+            <label for="qr-base-url">Tên miền / Địa chỉ máy chủ (Base URL)</label>
+            <input id="qr-base-url" type="text" placeholder="http://192.168.1.x:3000" />
+            <small class="help-text">Khi in thẻ cho khách, đổi thành IP máy chủ nhà hoặc tên miền GitHub Pages của bạn.</small>
+          </div>
+          <div class="qr-preview-box">
+            <canvas id="qr-canvas"></canvas>
+            <div id="qr-url-display" class="qr-url-text"></div>
+            <div class="qr-actions">
+              <button id="btn-copy-qr-url" type="button" class="btn btn-outline">📋 Copy Link</button>
+              <button id="btn-download-qr" type="button" class="btn btn-primary">⬇️ Tải ảnh QR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        function showAllVehicles() {
-            stopSound();
-            window.history.pushState({}, '', window.location.pathname);
-            document.getElementById('qr-player').style.display = 'none';
-            document.getElementById('menu-container').style.display = 'block';
-        }
+  <div id="toast" class="toast hidden"></div>
 
-        function toggleCurrentSound() {
-            if (isPlaying) {
-                stopSound();
-            } else {
-                startSound(currentType);
-            }
-        }
-
-        function stopSound() {
-            if (currentInterval) clearInterval(currentInterval);
-            activeOscillators.forEach(osc => { try { osc.stop(); } catch (e) {} });
-            activeOscillators = [];
-            if (audioCtx) { audioCtx.close(); audioCtx = null; }
-            
-            isPlaying = false;
-            const btn = document.getElementById('qr-btn');
-            btn.innerText = '🔊 BẤM ĐỂ PHÁT TIẾNG';
-            btn.classList.remove('playing');
-        }
-
-        function startSound(type) {
-            stopSound();
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            
-            // Nếu trình duyệt chặn, trạng thái sẽ là 'suspended'
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-
-            const gainNode = audioCtx.createGain();
-            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-            gainNode.connect(audioCtx.destination);
-
-            if (type === 'cuuhoa') {
-                const osc = audioCtx.createOscillator();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(500, audioCtx.currentTime);
-                osc.connect(gainNode);
-                osc.start();
-                activeOscillators.push(osc);
-                let high = true;
-                currentInterval = setInterval(() => {
-                    osc.frequency.exponentialRampToValueAtTime(high ? 1100 : 450, audioCtx.currentTime + 1.4);
-                    high = !high;
-                }, 1400);
-            } else if (type === 'canhsat') {
-                const osc = audioCtx.createOscillator();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-                osc.connect(gainNode);
-                osc.start();
-                activeOscillators.push(osc);
-                let high = true;
-                currentInterval = setInterval(() => {
-                    osc.frequency.exponentialRampToValueAtTime(high ? 1400 : 600, audioCtx.currentTime + 0.25);
-                    high = !high;
-                }, 250);
-            } else if (type === 'cuuthuong') {
-                const osc = audioCtx.createOscillator();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-                osc.connect(gainNode);
-                osc.start();
-                activeOscillators.push(osc);
-                let high = true;
-                currentInterval = setInterval(() => {
-                    osc.frequency.setValueAtTime(high ? 600 : 800, audioCtx.currentTime);
-                    high = !high;
-                }, 500);
-            } else if (type === 'tauhoa') {
-                [140, 175, 220].forEach(freq => {
-                    const osc = audioCtx.createOscillator();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                    osc.connect(gainNode);
-                    osc.start();
-                    activeOscillators.push(osc);
-                });
-            }
-
-            // Chỉ cập nhật giao diện "Đang phát" nếu âm thanh thực sự được phép chạy
-            if (audioCtx.state === 'running') {
-                isPlaying = true;
-                const btn = document.getElementById('qr-btn');
-                btn.innerText = '🛑 ĐANG PHÁT (BẤM ĐỂ TẮT)';
-                btn.classList.add('playing');
-            }
-        }
-    </script>
+  <script src="app.js"></script>
 </body>
 </html>
