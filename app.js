@@ -70,8 +70,839 @@ const state = {
   isFlipped: false,
   devUnlocked: false,
   scanStream: null,
-  activeAudio: null
+  activeAudio: null,
+  playToken: 0, // Mỗi lần phát mới sẽ tăng token để hủy chuỗi phát cũ
+  sfxTimer: null,
+  speechTimer: null,
+  currentUtterance: null
 };
+
+const PAUSE_AFTER_SPEECH_MS = 500; // Nghỉ 0.5 giây giữa giọng đọc và âm thanh minh họa
+
+// =====================================================================
+// BỘ TỔNG HỢP ÂM THANH BẰNG WEB AUDIO API
+// Tự tạo tiếng còi xe, tiếng con vật... cho từng card.id (~2.5 - 3 giây)
+// Không cần tải file ngoài => chạy được ngay trên GitHub Pages.
+// =====================================================================
+const SoundFX = (() => {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const SFX_LENGTH = 3.0;
+  let ctx = null;
+  let masterIn = null;
+  let noiseBuf = null;
+  let current = null;
+  const bufferCache = new Map();
+  const curveCache = new Map();
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+  function getCtx() {
+    if (!AudioCtx) return null;
+    if (!ctx) {
+      ctx = new AudioCtx();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 10;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.25;
+      const master = ctx.createGain();
+      master.gain.value = 0.9;
+      comp.connect(master);
+      master.connect(ctx.destination);
+      masterIn = comp;
+    }
+    return ctx;
+  }
+
+  // Gọi trong sự kiện click để "mở khóa" âm thanh trên iOS/Android
+  function unlock() {
+    const c = getCtx();
+    if (!c) return;
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    try {
+      const b = c.createBuffer(1, 1, 22050);
+      const s = c.createBufferSource();
+      s.buffer = b;
+      s.connect(c.destination);
+      s.start(0);
+    } catch {
+      // ignore
+    }
+  }
+
+  function getNoiseBuffer(c) {
+    if (!noiseBuf || noiseBuf.sampleRate !== c.sampleRate) {
+      noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  }
+
+  function driveCurve(amount) {
+    if (!curveCache.has(amount)) {
+      const n = 1024;
+      const curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = ((1 + amount) * x) / (1 + amount * Math.abs(x));
+      }
+      curveCache.set(amount, curve);
+    }
+    return curveCache.get(amount);
+  }
+
+  // ---- Các hàm tạo đường bao (envelope) ----
+  function env(param, start, dur, peak, attack = 0.01, release = 0.05) {
+    const a = Math.min(attack, dur * 0.5);
+    const r = Math.min(release, dur - a);
+    param.setValueAtTime(0.0001, start);
+    param.linearRampToValueAtTime(peak, start + a);
+    param.setValueAtTime(peak, start + dur - r);
+    param.linearRampToValueAtTime(0.0001, start + dur);
+  }
+
+  function perc(param, start, peak, decay, attack = 0.003) {
+    param.setValueAtTime(0.0001, start);
+    param.linearRampToValueAtTime(peak, start + attack);
+    param.exponentialRampToValueAtTime(0.0001, start + attack + decay);
+  }
+
+  // points: [[thời điểm tương đối, giá trị], ...]
+  function ramp(param, start, points, exp = false) {
+    if (typeof points === 'number') {
+      param.setValueAtTime(points, start);
+      return;
+    }
+    points.forEach(([dt, v], i) => {
+      if (i === 0) param.setValueAtTime(v, start + dt);
+      else if (exp) param.exponentialRampToValueAtTime(Math.max(v, 0.0001), start + dt);
+      else param.linearRampToValueAtTime(v, start + dt);
+    });
+  }
+
+  // Bộ công cụ dựng âm thanh cho từng lần phát
+  function makeKit(c, out, sources) {
+    const k = { ctx: c, out, env, perc, ramp };
+
+    k.gain = (v = 1, dest = out) => {
+      const g = c.createGain();
+      g.gain.value = v;
+      if (dest) g.connect(dest);
+      return g;
+    };
+
+    k.filter = (type, freq, Q = 1, dest = out) => {
+      const f = c.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq;
+      f.Q.value = Q;
+      if (dest) f.connect(dest);
+      return f;
+    };
+
+    k.shaper = (amount, dest = out) => {
+      const s = c.createWaveShaper();
+      s.curve = driveCurve(amount);
+      s.oversample = '2x';
+      s.connect(dest);
+      return s;
+    };
+
+    k.osc = (type, freq, start, stop, dest) => {
+      const o = c.createOscillator();
+      o.type = type;
+      o.frequency.value = freq;
+      o.connect(dest);
+      o.start(start);
+      o.stop(stop + 0.05);
+      sources.push(o);
+      return o;
+    };
+
+    k.noise = (start, stop, dest) => {
+      const s = c.createBufferSource();
+      s.buffer = getNoiseBuffer(c);
+      s.loop = true;
+      s.connect(dest);
+      s.start(start, Math.random() * 1.5);
+      s.stop(stop + 0.05);
+      sources.push(s);
+      return s;
+    };
+
+    // LFO điều chế một hoặc nhiều tham số
+    k.lfo = (type, rate, depth, start, stop, ...params) => {
+      const g = k.gain(depth, null);
+      params.forEach((p) => g.connect(p));
+      k.osc(type, rate, start, stop, g);
+      return g;
+    };
+
+    // Một nốt dao động có đường bao
+    k.tone = (type, freq, start, dur, o = {}) => {
+      const g = k.gain(0, o.dest || out);
+      if (o.perc) perc(g.gain, start, o.gain ?? 0.3, dur);
+      else env(g.gain, start, dur, o.gain ?? 0.3, o.attack ?? 0.01, o.release ?? 0.05);
+      const osc = k.osc(type, freq, start, start + dur, g);
+      if (o.to) {
+        osc.frequency.setValueAtTime(freq, start);
+        osc.frequency.exponentialRampToValueAtTime(o.to, start + dur);
+      }
+      if (o.detune) osc.detune.value = o.detune;
+      return osc;
+    };
+
+    // Một đoạn tiếng ồn (gió, nước, hơi xì, tiếng click...)
+    k.noiseNote = (start, dur, o = {}) => {
+      const g = k.gain(0, o.dest || out);
+      const f = k.filter(o.type || 'bandpass', o.freq || 1000, o.Q ?? 1, g);
+      if (o.to) {
+        f.frequency.setValueAtTime(o.freq || 1000, start);
+        f.frequency.exponentialRampToValueAtTime(o.to, start + dur);
+      }
+      if (o.perc) perc(g.gain, start, o.gain ?? 0.3, dur);
+      else env(g.gain, start, dur, o.gain ?? 0.3, o.attack ?? 0.01, o.release ?? 0.05);
+      k.noise(start, start + dur, f);
+      return { g, f };
+    };
+
+    // "Giọng" tổng hợp cho tiếng con vật: dao động + formant + độ rè + hơi thở
+    k.voice = (start, dur, o = {}) => {
+      const g = k.gain(0, o.dest || out);
+      env(g.gain, start, dur, o.gain ?? 0.35, o.attack ?? 0.03, o.release ?? 0.08);
+      const pre = k.gain(1, null);
+      const formants = o.formants || [{ type: 'lowpass', f: o.lowpass || 1200, q: 0.7, g: 1 }];
+      formants.forEach((fm) => {
+        const fg = k.gain(fm.g ?? 1, g);
+        const flt = k.filter(fm.type || 'bandpass', fm.f, fm.q ?? 4, fg);
+        if (fm.to) {
+          flt.frequency.setValueAtTime(fm.f, start);
+          flt.frequency.linearRampToValueAtTime(fm.to, start + dur);
+        }
+        pre.connect(flt);
+      });
+      let input = pre;
+      if (o.drive) input = k.shaper(o.drive, pre);
+      if (o.rough) {
+        const d = o.rough.depth ?? 0.6;
+        const am = k.gain(1 - d / 2, input);
+        k.lfo(o.rough.wave || 'square', o.rough.rate, d / 2, start, start + dur, am.gain);
+        input = am;
+      }
+      const osc = k.osc(o.wave || 'sawtooth', 150, start, start + dur, input);
+      ramp(osc.frequency, start, o.pitch ?? 150);
+      if (o.vibrato) k.lfo('sine', o.vibrato.rate, o.vibrato.depth, start, start + dur, osc.frequency);
+      if (o.noise) k.noise(start, start + dur, k.gain(o.noise, input));
+      return osc;
+    };
+
+    return k;
+  }
+
+  // ---- Âm thanh dùng chung ----
+  function bubble(k, s, gain = 0.12) {
+    const f = rand(350, 800);
+    k.tone('sine', f, s, rand(0.05, 0.1), { to: f * rand(2, 3), gain, attack: 0.005, release: 0.03 });
+  }
+
+  function bell(k, s, f, gain, decay) {
+    const partials = [[1, 1, 1], [2.32, 0.5, 0.7], [3.95, 0.3, 0.5], [5.4, 0.18, 0.35]];
+    partials.forEach(([ratio, amp, dk]) => {
+      k.tone('sine', f * ratio, s, decay * dk, { gain: gain * amp, perc: true });
+    });
+  }
+
+  // =================================================================
+  // THƯ VIỆN ÂM THANH THEO card.id  (t = thời điểm bắt đầu)
+  // =================================================================
+  const SOUNDS = {
+    // ---------- PHƯƠNG TIỆN ----------
+    car(k, t) {
+      // Động cơ nổ nhẹ + còi "bíp bíp"
+      const eng = k.filter('lowpass', 260, 1);
+      k.tone('sawtooth', 46, t, 2.85, { gain: 0.25, attack: 0.25, release: 0.4, dest: eng });
+      const lp = k.filter('lowpass', 2600, 0.7);
+      [[0.1, 0.2], [0.42, 0.2], [1.15, 0.2], [1.47, 0.8]].forEach(([s, d]) => {
+        k.tone('square', 415, t + s, d, { gain: 0.13, attack: 0.01, release: 0.04, dest: lp });
+        k.tone('square', 523, t + s, d, { gain: 0.11, attack: 0.01, release: 0.04, dest: lp });
+      });
+    },
+
+    bus(k, t) {
+      // Còi trầm "píp píp" + phanh hơi "xì..."
+      const eng = k.filter('lowpass', 220, 1);
+      k.tone('sawtooth', 38, t, 2.9, { gain: 0.3, attack: 0.2, release: 0.3, dest: eng });
+      const lp = k.filter('lowpass', 1800, 0.8);
+      [[0.1, 0.32], [0.55, 0.32]].forEach(([s, d]) => {
+        k.tone('sawtooth', 311, t + s, d, { gain: 0.14, release: 0.05, dest: lp });
+        k.tone('sawtooth', 370, t + s, d, { gain: 0.12, release: 0.05, dest: lp });
+      });
+      k.noiseNote(t + 1.25, 0.06, { type: 'bandpass', freq: 1200, Q: 2, gain: 0.4, perc: true });
+      k.noiseNote(t + 1.35, 1.1, { type: 'highpass', freq: 3500, Q: 0.7, gain: 0.22, attack: 0.02, release: 0.7 });
+    },
+
+    'fire-truck'(k, t) {
+      // Còi hú trầm bổng (wail) lên xuống chậm
+      const D = 2.9;
+      const lp = k.filter('lowpass', 2800, 0.8);
+      const g = k.gain(0, lp);
+      k.env(g.gain, t, D, 0.2, 0.15, 0.3);
+      const pts = [[0, 420], [1.05, 1150], [1.25, 1150], [1.75, 560], [2.55, 1150], [D, 900]];
+      ['sawtooth', 'triangle'].forEach((type, i) => {
+        const o = k.osc(type, 420, t, t + D, g);
+        o.detune.value = i ? 6 : 0;
+        k.ramp(o.frequency, t, pts);
+      });
+      const eng = k.filter('lowpass', 200, 1);
+      k.tone('sawtooth', 40, t, D, { gain: 0.2, attack: 0.2, release: 0.3, dest: eng });
+    },
+
+    'police-car'(k, t) {
+      // Còi hú nhanh (yelp) liên tục
+      const D = 2.85;
+      const lp = k.filter('lowpass', 3200, 0.8);
+      const g = k.gain(0, lp);
+      k.env(g.gain, t, D, 0.18, 0.05, 0.25);
+      const o1 = k.osc('sawtooth', 1050, t, t + D, g);
+      const o2 = k.osc('triangle', 1050, t, t + D, g);
+      [o1, o2].forEach((o) => k.ramp(o.frequency, t, [[0, 600], [0.4, 1050]]));
+      const mod = k.lfo('triangle', 5, 380, t, t + D, o1.frequency, o2.frequency);
+      mod.gain.setValueAtTime(0, t);
+      mod.gain.linearRampToValueAtTime(380, t + 0.4);
+    },
+
+    ambulance(k, t) {
+      // Còi hai tông "Weee - ooo" (hi-lo)
+      const D = 2.8;
+      const lp = k.filter('lowpass', 2600, 0.7);
+      const g = k.gain(0, lp);
+      k.env(g.gain, t, D, 0.2, 0.04, 0.2);
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const f = i % 2 ? 740 : 960;
+        pts.push([i * 0.46, f], [i * 0.46 + 0.42, f]);
+      }
+      ['triangle', 'sawtooth'].forEach((type, i) => {
+        const o = k.osc(type, 960, t, t + D, k.gain(i ? 0.5 : 1, g));
+        k.ramp(o.frequency, t, pts);
+      });
+    },
+
+    airplane(k, t) {
+      // Máy bay phản lực "vù vù" bay ngang qua
+      const D = 2.95;
+      const swell = (param, peak) => {
+        param.setValueAtTime(0.0001, t);
+        param.linearRampToValueAtTime(peak * 0.25, t + 0.5);
+        param.linearRampToValueAtTime(peak, t + 1.5);
+        param.linearRampToValueAtTime(peak * 0.3, t + 2.4);
+        param.linearRampToValueAtTime(0.0001, t + D);
+      };
+      const bp = k.filter('bandpass', 400, 0.7);
+      k.ramp(bp.frequency, t, [[0, 350], [1.5, 1800], [D, 450]], true);
+      const ng = k.gain(0, bp);
+      swell(ng.gain, 0.8);
+      k.noise(t, t + D, ng);
+      const lp = k.filter('lowpass', 1500, 0.7);
+      const tg = k.gain(0, lp);
+      swell(tg.gain, 0.1);
+      const o = k.osc('sawtooth', 640, t, t + D, tg);
+      k.ramp(o.frequency, t, [[0, 640], [1.4, 600], [1.8, 470], [D, 440]]);
+      const rl = k.filter('lowpass', 180, 1);
+      const rg = k.gain(0, rl);
+      swell(rg.gain, 0.6);
+      k.noise(t, t + D, rg);
+    },
+
+    train(k, t) {
+      // "Xình xịch" nhanh dần + còi tàu hơi nước "tu tu"
+      let x = 0;
+      let gap = 0.3;
+      let i = 0;
+      while (x < 2.8) {
+        const accent = i % 4 === 0;
+        k.noiseNote(t + x, 0.13, { type: 'bandpass', freq: accent ? 900 : 1600, Q: 0.9, gain: accent ? 0.45 : 0.25, perc: true });
+        x += gap;
+        gap = Math.max(0.19, gap * 0.95);
+        i++;
+      }
+      const wl = k.filter('lowpass', 2200, 0.7);
+      const whistle = (s, d) => {
+        [466, 587, 698].forEach((f) => {
+          const o = k.tone('sawtooth', f, t + s, d, { gain: 0.08, attack: 0.07, release: 0.15, dest: wl });
+          k.lfo('sine', 5.5, f * 0.006, t + s, t + s + d, o.frequency);
+        });
+        k.noiseNote(t + s, d, { type: 'bandpass', freq: 2500, Q: 1.5, gain: 0.1, attack: 0.05, release: 0.15 });
+      };
+      whistle(0.1, 0.45);
+      whistle(0.75, 1.15);
+    },
+
+    'cruise-ship'(k, t) {
+      // Còi tàu thủy trầm "tu... tu..." + sóng nước
+      const lp = k.filter('lowpass', 520, 1.5);
+      const horn = (s, d) => {
+        k.tone('sawtooth', 98, t + s, d, { gain: 0.3, attack: 0.15, release: 0.35, dest: lp });
+        k.tone('sawtooth', 147, t + s, d, { gain: 0.22, attack: 0.18, release: 0.35, dest: lp, detune: 4 });
+      };
+      horn(0.05, 1.1);
+      horn(1.45, 1.4);
+      const wl = k.filter('lowpass', 500, 0.5);
+      const wg = k.gain(0, wl);
+      k.ramp(wg.gain, t, [[0, 0.0001], [0.8, 0.15], [1.6, 0.05], [2.4, 0.15], [2.9, 0.0001]]);
+      k.noise(t, t + 2.9, wg);
+    },
+
+    helicopter(k, t) {
+      // Cánh quạt "phạch phạch" + tua-bin rít
+      const D = 2.9;
+      const rate = 11;
+      const lp = k.filter('lowpass', 900, 0.8);
+      const chop = k.gain(0.0001, lp);
+      k.noise(t, t + D, chop);
+      const body = k.filter('lowpass', 150, 1);
+      const thump = k.gain(0.0001, body);
+      k.osc('triangle', 55, t, t + D, thump);
+      for (let x = 0; x < D - 0.08; x += 1 / rate) {
+        const amp = Math.max(0.15, Math.min(1, (x + 0.1) / 0.5, (D - x) / 0.4));
+        const s = t + x;
+        chop.gain.setValueAtTime(0.0001, s);
+        chop.gain.linearRampToValueAtTime(0.7 * amp, s + 0.006);
+        chop.gain.exponentialRampToValueAtTime(0.02, s + 0.075);
+        thump.gain.setValueAtTime(0.0001, s);
+        thump.gain.linearRampToValueAtTime(0.8 * amp, s + 0.006);
+        thump.gain.exponentialRampToValueAtTime(0.01, s + 0.07);
+      }
+      k.tone('sine', 1250, t, D, { gain: 0.03, attack: 0.5, release: 0.4 });
+    },
+
+    submarine(k, t) {
+      // Sóng sonar "píng..." + bong bóng nước
+      const ping = (s, g) => {
+        k.tone('sine', 1180, t + s, 1.2, { gain: g, perc: true });
+        k.tone('sine', 1180 * 2.01, t + s, 0.4, { gain: g * 0.15, perc: true });
+      };
+      ping(0.05, 0.35);
+      ping(0.5, 0.08);
+      ping(1.5, 0.35);
+      ping(1.95, 0.08);
+      for (let i = 0; i < 18; i++) bubble(k, t + rand(0.2, 2.75), rand(0.06, 0.14));
+      k.noiseNote(t, 2.9, { type: 'lowpass', freq: 220, Q: 0.8, gain: 0.3, attack: 0.4, release: 0.5 });
+    },
+
+    // ---------- PHƯƠNG TIỆN MỞ RỘNG ----------
+    bicycle(k, t) {
+      // Chuông xe đạp "kính coong" + tiếng líp xe
+      bell(k, t + 0.05, 2600, 0.3, 0.6);
+      bell(k, t + 0.38, 2050, 0.32, 1.1);
+      bell(k, t + 1.45, 2600, 0.28, 0.6);
+      bell(k, t + 1.78, 2050, 0.3, 1.5);
+      for (let x = 0.1; x < 1.3; x += 0.07) {
+        k.noiseNote(t + x, 0.012, { type: 'highpass', freq: 4500, Q: 0.7, gain: 0.05, perc: true });
+      }
+    },
+
+    motorbike(k, t) {
+      // Rồ ga "brừm brừm"
+      const D = 2.85;
+      const pts = [[0, 30], [0.35, 32], [0.8, 105], [1.25, 45], [1.85, 125], [2.4, 48], [D, 34]];
+      const lp = k.filter('lowpass', 500, 2);
+      k.ramp(lp.frequency, t, [[0, 400], [0.8, 1500], [1.25, 600], [1.85, 1800], [2.4, 600], [D, 400]]);
+      const g = k.gain(0, lp);
+      k.env(g.gain, t, D, 0.35, 0.1, 0.3);
+      const sh = k.shaper(4, g);
+      const o1 = k.osc('sawtooth', 30, t, t + D, sh);
+      k.ramp(o1.frequency, t, pts);
+      const o2 = k.osc('square', 15, t, t + D, k.gain(0.6, sh));
+      k.ramp(o2.frequency, t, pts.map(([x, f]) => [x, f / 2]));
+      k.noiseNote(t, D, { type: 'lowpass', freq: 600, Q: 0.7, gain: 0.08, attack: 0.1, release: 0.3 });
+    },
+
+    excavator(k, t) {
+      // Máy diesel rền + thủy lực rít + gàu đổ đất "rầm"
+      const D = 2.9;
+      const lp = k.filter('lowpass', 320, 1.2);
+      const g = k.gain(0, lp);
+      k.env(g.gain, t, D, 0.4, 0.15, 0.3);
+      const am = k.gain(0.7, g);
+      k.lfo('sine', 9, 0.3, t, t + D, am.gain);
+      const sh = k.shaper(3, am);
+      k.osc('sawtooth', 34, t, t + D, sh);
+      k.osc('square', 68, t, t + D, k.gain(0.4, sh));
+      k.tone('triangle', 280, t + 0.3, 1.1, { gain: 0.07, attack: 0.15, release: 0.2, to: 520 });
+      k.tone('triangle', 520, t + 1.55, 0.8, { gain: 0.06, attack: 0.1, release: 0.2, to: 300 });
+      bell(k, t + 1.42, 480, 0.18, 0.4);
+      k.noiseNote(t + 1.45, 0.9, { type: 'lowpass', freq: 900, Q: 0.7, gain: 0.4, attack: 0.03, release: 0.6 });
+      k.tone('sine', 95, t + 1.45, 0.3, { to: 38, gain: 0.6, perc: true });
+      bell(k, t + 2.35, 520, 0.15, 0.35);
+      k.tone('sine', 90, t + 2.35, 0.25, { to: 40, gain: 0.4, perc: true });
+    },
+
+    'cement-mixer'(k, t) {
+      // Động cơ + bồn trộn quay "xoay xoay" lạo xạo sỏi đá
+      const D = 2.9;
+      const lp = k.filter('lowpass', 280, 1);
+      const g = k.gain(0, lp);
+      k.env(g.gain, t, D, 0.3, 0.2, 0.3);
+      k.osc('sawtooth', 40, t, t + D, k.shaper(2.5, g));
+      const sg = k.gain(0, k.out);
+      k.env(sg.gain, t, D, 0.35, 0.3, 0.3);
+      const bp = k.filter('bandpass', 450, 0.8, sg);
+      const am = k.gain(0.55, bp);
+      k.lfo('sine', 1.3, 0.45, t, t + D, am.gain);
+      k.noise(t, t + D, am);
+      for (let i = 0; i < 70; i++) {
+        const x = rand(0.05, D - 0.1);
+        const density = 0.5 + 0.5 * Math.sin(2 * Math.PI * 1.3 * x);
+        if (Math.random() > density) continue;
+        k.noiseNote(t + x, rand(0.015, 0.04), { type: 'bandpass', freq: rand(1500, 4000), Q: 2, gain: rand(0.08, 0.2), perc: true });
+      }
+    },
+
+    // ---------- ĐỘNG VẬT ----------
+    crab(k, t) {
+      // Càng cua "cắp cắp" + chân bò lạo xạo
+      const click = (s, g = 0.6) => {
+        k.noiseNote(s, 0.045, { type: 'bandpass', freq: 3000, Q: 3, gain: g, perc: true });
+        k.tone('square', 1700, s, 0.03, { gain: 0.06, perc: true });
+      };
+      [0.1, 0.8, 1.45, 2.15].forEach((s) => {
+        click(t + s);
+        click(t + s + 0.14, 0.5);
+      });
+      for (let i = 0; i < 26; i++) {
+        k.noiseNote(t + rand(0.05, 2.8), 0.015, { type: 'highpass', freq: 5000, Q: 0.7, gain: rand(0.05, 0.12), perc: true });
+      }
+      for (let i = 0; i < 5; i++) bubble(k, t + rand(0.3, 2.6), 0.06);
+    },
+
+    hippo(k, t) {
+      // Tiếng rống trầm "ùm ùm" của hà mã
+      const fm = [{ f: 350, q: 2, g: 3 }, { f: 800, q: 3, g: 1.2 }];
+      const grunt = (s, d, p0, p1, g) =>
+        k.voice(t + s, d, { pitch: [[0, p0], [d, p1]], formants: fm, rough: { rate: 22, depth: 0.7 }, noise: 0.25, gain: g, attack: 0.04, release: d * 0.4, drive: 3 });
+      grunt(0.05, 0.75, 120, 70, 0.5);
+      [1.0, 1.28, 1.56, 1.84].forEach((s, i) => grunt(s, 0.2, 105 - i * 4, 85, 0.4));
+      grunt(2.15, 0.65, 100, 58, 0.5);
+    },
+
+    koala(k, t) {
+      // Gấu túi ngáy/gầm "khò khò"
+      const snore = (s) => {
+        k.voice(t + s, 0.8, { pitch: [[0, 42], [0.8, 55]], formants: [{ f: 300, q: 2, g: 3 }, { f: 900, q: 3, g: 1 }], rough: { rate: 28, depth: 0.9 }, noise: 0.7, gain: 0.45, attack: 0.3, release: 0.2 });
+        k.voice(t + s + 0.88, 0.45, { pitch: [[0, 75], [0.45, 50]], formants: [{ f: 450, q: 2.5, g: 3 }], rough: { rate: 18, depth: 0.8 }, noise: 0.3, gain: 0.45, attack: 0.04, release: 0.2, drive: 2 });
+      };
+      snore(0.05);
+      snore(1.5);
+    },
+
+    frog(k, t) {
+      // Ếch kêu "ộp ộp"
+      const croak = (s, f, d = 0.24) =>
+        k.voice(t + s, d, { pitch: [[0, f], [d, f * 0.82]], formants: [{ f: 650, q: 3, g: 3 }, { f: 1500, q: 4, g: 1.2 }], rough: { rate: 42, depth: 1 }, gain: 0.5, attack: 0.012, release: 0.06 });
+      [[0.05, 0.4], [1.0, 1.35], [2.0, 2.38]].forEach(([a, b]) => {
+        croak(a, 150);
+        croak(b, 132, 0.3);
+      });
+    },
+
+    owl(k, t) {
+      // Cú mèo "hù... hù hù... hùuu"
+      const hoot = (s, d, f, g = 0.45) =>
+        k.voice(t + s, d, { wave: 'sine', pitch: [[0, f * 1.06], [d * 0.3, f], [d, f * 0.86]], lowpass: 1200, noise: 0.04, gain: g, attack: Math.min(0.08, d * 0.3), release: d * 0.45 });
+      hoot(0.05, 0.5, 400);
+      hoot(0.85, 0.2, 420);
+      hoot(1.1, 0.2, 420);
+      hoot(1.45, 0.75, 400);
+      hoot(2.35, 0.45, 380, 0.3);
+    },
+
+    parrot(k, t) {
+      // Vẹt "chíp chíp" + kêu "quác"
+      const chirp = (s, f0, f1, d = 0.08, g = 0.2) => k.tone('sine', f0, t + s, d, { to: f1, gain: g, attack: 0.005, release: 0.03 });
+      const squawk = (s, d, pts, g = 0.4) =>
+        k.voice(t + s, d, { pitch: pts, formants: [{ f: 1800, q: 3, g: 3 }, { f: 3000, q: 4, g: 1.5 }], rough: { rate: 60, depth: 0.5 }, noise: 0.15, gain: g, attack: 0.015, release: 0.05, drive: 2 });
+      chirp(0.05, 2200, 3600);
+      chirp(0.17, 2200, 3600);
+      chirp(0.29, 2400, 3900);
+      squawk(0.55, 0.38, [[0, 700], [0.12, 1150], [0.38, 820]]);
+      chirp(1.12, 3200, 2200, 0.12);
+      chirp(1.32, 3200, 2200, 0.12);
+      squawk(1.65, 0.2, [[0, 850], [0.2, 1200]]);
+      squawk(1.9, 0.32, [[0, 1150], [0.32, 700]]);
+      chirp(2.4, 2500, 3800, 0.07);
+      chirp(2.5, 2500, 3800, 0.07);
+      chirp(2.6, 2600, 4000, 0.09);
+    },
+
+    monkey(k, t) {
+      // Khỉ "khẹc khẹc" - "ú ú á á" dồn dập rồi la lên
+      let s = 0.05;
+      let gap = 0.3;
+      for (let i = 0; i < 10; i++) {
+        const f0 = 330 + i * 30;
+        const d = 0.16;
+        const aah = i >= 5;
+        k.voice(t + s, d, {
+          pitch: [[0, f0], [d * 0.6, f0 * 1.6], [d, f0 * 1.25]],
+          formants: [{ f: aah ? 1000 : 550, q: 3, g: 3 }, { f: aah ? 1600 : 950, q: 4, g: 1.5 }],
+          noise: 0.15, gain: 0.4, attack: 0.02, release: 0.05
+        });
+        s += gap;
+        gap = Math.max(0.18, gap * 0.9);
+      }
+      k.voice(t + s + 0.05, 0.5, { pitch: [[0, 900], [0.2, 1400], [0.5, 1000]], formants: [{ f: 1400, q: 3, g: 3 }, { f: 2500, q: 4, g: 1.2 }], rough: { rate: 35, depth: 0.4 }, noise: 0.2, gain: 0.4, attack: 0.03, release: 0.15 });
+    },
+
+    cheetah(k, t) {
+      // Báo "gừ gừ" (rừ rừ) rồi gầm gừ
+      const fm = [{ f: 260, q: 1.5, g: 3 }, { f: 700, q: 3, g: 1 }];
+      const purr = (s, d, p) =>
+        k.voice(t + s, d, { pitch: [[0, p], [d, p * 1.15]], formants: fm, rough: { rate: 24, depth: 0.9 }, noise: 0.6, gain: 0.5, attack: 0.2, release: 0.25 });
+      purr(0.05, 0.8, 30);
+      purr(0.95, 0.8, 34);
+      k.voice(t + 1.9, 0.9, { pitch: [[0, 70], [0.35, 95], [0.9, 60]], formants: [{ f: 420, q: 2, g: 3 }, { f: 950, q: 3, g: 1.2 }], rough: { rate: 32, depth: 0.7 }, noise: 0.4, gain: 0.5, attack: 0.1, release: 0.3, drive: 3 });
+    },
+
+    penguin(k, t) {
+      // Chim cánh cụt kêu "quạc quạc" như kèn
+      const fm = [{ f: 950, q: 3, g: 3 }, { f: 1700, q: 4, g: 1.5 }];
+      const honk = (s, d, f, g = 0.42) =>
+        k.voice(t + s, d, { pitch: [[0, f], [d * 0.4, f * 1.15], [d, f * 0.9]], formants: fm, rough: { rate: 30, depth: 0.5 }, noise: 0.12, gain: g, attack: 0.015, release: 0.05 });
+      [[0.05, 0.2, 420], [0.32, 0.2, 370], [0.62, 0.22, 440], [0.92, 0.2, 380], [1.25, 0.24, 460], [1.6, 0.22, 400]].forEach(([s, d, f]) => honk(s, d, f));
+      k.voice(t + 1.95, 0.75, { pitch: [[0, 470], [0.3, 540], [0.75, 420]], formants: fm, rough: { rate: 30, depth: 0.5 }, vibrato: { rate: 7, depth: 25 }, noise: 0.12, gain: 0.42, attack: 0.03, release: 0.2 });
+    },
+
+    'sea-turtle'(k, t) {
+      // Rùa biển bơi: sóng nước + quạt nước + bong bóng
+      const D = 2.9;
+      const lp = k.filter('lowpass', 500, 0.6);
+      k.ramp(lp.frequency, t, [[0, 350], [0.7, 1100], [1.4, 450], [2.1, 1100], [D, 350]], true);
+      const wg = k.gain(0, lp);
+      k.ramp(wg.gain, t, [[0, 0.0001], [0.7, 0.35], [1.4, 0.1], [2.1, 0.35], [D, 0.0001]]);
+      k.noise(t, t + D, wg);
+      [0.25, 1.15, 2.0].forEach((s) => {
+        k.noiseNote(t + s, 0.4, { type: 'bandpass', freq: 500, to: 2200, Q: 1.2, gain: 0.3, attack: 0.12, release: 0.25 });
+      });
+      for (let i = 0; i < 12; i++) bubble(k, t + rand(0.1, 2.75), rand(0.05, 0.12));
+    },
+
+    crocodile(k, t) {
+      // Cá sấu gầm khè rồi đớp "đớp đớp"
+      k.noiseNote(t + 0.05, 0.85, { type: 'bandpass', freq: 2600, Q: 0.6, gain: 0.22, attack: 0.25, release: 0.25 });
+      k.voice(t + 0.05, 0.85, { pitch: [[0, 42], [0.85, 48]], formants: [{ f: 220, q: 1.5, g: 3 }], rough: { rate: 20, depth: 0.8 }, noise: 0.3, gain: 0.45, attack: 0.2, release: 0.2 });
+      const snap = (s, g = 1) => {
+        k.noiseNote(s, 0.05, { type: 'highpass', freq: 1500, Q: 0.7, gain: 0.7 * g, perc: true });
+        k.tone('sine', 170, s, 0.2, { to: 45, gain: 0.7 * g, perc: true });
+        k.noiseNote(s, 0.03, { type: 'bandpass', freq: 900, Q: 4, gain: 0.5 * g, perc: true });
+      };
+      snap(t + 1.05);
+      snap(t + 1.7, 0.9);
+      snap(t + 2.35);
+    },
+
+    bear(k, t) {
+      // Gấu "gầm gừ" hai lần, lần sau to hơn
+      const fm = [{ f: 480, q: 2, g: 3 }, { f: 1100, q: 3, g: 1.5 }, { f: 2400, q: 4, g: 0.6 }];
+      k.voice(t + 0.05, 1.1, { pitch: [[0, 85], [0.4, 125], [1.1, 75]], formants: fm, rough: { rate: 33, depth: 0.8 }, noise: 0.45, gain: 0.45, attack: 0.15, release: 0.3, drive: 4 });
+      k.voice(t + 1.35, 1.5, { pitch: [[0, 80], [0.5, 145], [1.0, 115], [1.5, 65]], formants: fm, rough: { rate: 36, depth: 0.8 }, noise: 0.5, gain: 0.55, attack: 0.2, release: 0.5, drive: 5 });
+    },
+
+    // ---------- DỰ PHÒNG CHO THẺ MỚI THÊM (nhận diện theo từ khóa) ----------
+    lion(k, t) {
+      k.voice(t + 0.05, 2.7, { pitch: [[0, 70], [0.6, 150], [1.4, 120], [2.7, 55]], formants: [{ f: 420, to: 350, q: 2, g: 3 }, { f: 1000, q: 3, g: 1.5 }, { f: 2300, q: 4, g: 0.5 }], rough: { rate: 30, depth: 0.85 }, noise: 0.5, gain: 0.55, attack: 0.3, release: 0.9, drive: 5 });
+    },
+
+    cow(k, t) {
+      const moo = (s, d, g) =>
+        k.voice(t + s, d, { pitch: [[0, 105], [0.3, 130], [d * 0.7, 120], [d, 90]], formants: [{ f: 300, to: 650, q: 3, g: 3 }, { f: 800, to: 1100, q: 4, g: 1 }], noise: 0.1, gain: g, attack: 0.25, release: 0.4, drive: 1.5 });
+      moo(0.05, 1.4, 0.5);
+      moo(1.65, 1.15, 0.45);
+    },
+
+    dog(k, t) {
+      const woof = (s) =>
+        k.voice(t + s, 0.17, { pitch: [[0, 260], [0.05, 420], [0.17, 230]], formants: [{ f: 600, to: 450, q: 2.5, g: 3 }, { f: 1300, q: 3, g: 1.5 }], noise: 0.35, gain: 0.5, attack: 0.01, release: 0.08, drive: 3 });
+      [0.05, 0.38, 1.15, 1.45, 2.2, 2.5].forEach(woof);
+    },
+
+    cat(k, t) {
+      const meow = (s, d, g) =>
+        k.voice(t + s, d, { pitch: [[0, 480], [d * 0.3, 760], [d, 520]], formants: [{ f: 600, to: 1000, q: 3, g: 3 }, { f: 1800, to: 1300, q: 4, g: 1.5 }], noise: 0.08, gain: g, attack: 0.06, release: d * 0.4, vibrato: { rate: 6, depth: 12 } });
+      meow(0.05, 0.9, 0.42);
+      meow(1.4, 1.2, 0.45);
+    },
+
+    duck(k, t) {
+      const quack = (s, f) =>
+        k.voice(t + s, 0.22, { pitch: [[0, f], [0.08, f * 1.1], [0.22, f * 0.85]], formants: [{ f: 1100, q: 4, g: 3 }, { f: 2400, q: 5, g: 1.5 }], rough: { rate: 40, depth: 0.4 }, noise: 0.15, gain: 0.42, attack: 0.01, release: 0.06, drive: 2 });
+      [0.05, 0.35, 0.65, 1.3, 1.6, 2.2, 2.5].forEach((s, i) => quack(s, 300 - (i % 3) * 15));
+    },
+
+    bird(k, t) {
+      [0.05, 0.9, 1.8].forEach((g0, gi) => {
+        for (let i = 0; i < 4; i++) {
+          const f = 2800 + gi * 300;
+          k.tone('sine', f, t + g0 + i * 0.11, 0.07, { to: f * 1.4, gain: 0.2, attack: 0.005, release: 0.03 });
+        }
+        k.tone('sine', 4000, t + g0 + 0.5, 0.25, { to: 2600, gain: 0.18, attack: 0.01, release: 0.08 });
+      });
+    },
+
+    // Âm thanh vui mặc định khi không nhận diện được thẻ
+    default(k, t) {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        k.tone('triangle', f, t + i * 0.14, 0.9, { gain: 0.22, perc: true });
+        k.tone('sine', f * 2, t + i * 0.14, 0.5, { gain: 0.06, perc: true });
+      });
+      for (let i = 0; i < 8; i++) k.tone('sine', rand(2500, 4500), t + 0.7 + i * 0.12, 0.25, { gain: 0.05, perc: true });
+      [783.99, 1046.5].forEach((f, i) => k.tone('triangle', f, t + 1.8 + i * 0.15, 0.8, { gain: 0.2, perc: true }));
+    }
+  };
+
+  // Từ khóa để đoán âm thanh cho thẻ do người dùng tự thêm (id có hậu tố số)
+  const KEYWORDS = [
+    ['fire', 'fire-truck'], ['police', 'police-car'], ['ambulance', 'ambulance'],
+    ['helicopter', 'helicopter'], ['submarine', 'submarine'],
+    ['airplane', 'airplane'], ['aeroplane', 'airplane'], ['plane', 'airplane'], ['jet', 'airplane'],
+    ['train', 'train'], ['locomotive', 'train'], ['ship', 'cruise-ship'], ['boat', 'cruise-ship'], ['ferry', 'cruise-ship'],
+    ['motorbike', 'motorbike'], ['motorcycle', 'motorbike'], ['scooter', 'motorbike'],
+    ['bicycle', 'bicycle'], ['bike', 'bicycle'],
+    ['excavator', 'excavator'], ['digger', 'excavator'], ['tractor', 'excavator'], ['bulldozer', 'excavator'],
+    ['mixer', 'cement-mixer'], ['bus', 'bus'], ['truck', 'bus'], ['lorry', 'bus'],
+    ['car', 'car'], ['taxi', 'car'], ['jeep', 'car'],
+    ['crab', 'crab'], ['hippo', 'hippo'], ['hippopotamus', 'hippo'], ['koala', 'koala'],
+    ['frog', 'frog'], ['toad', 'frog'], ['owl', 'owl'], ['parrot', 'parrot'],
+    ['monkey', 'monkey'], ['gorilla', 'monkey'], ['chimpanzee', 'monkey'],
+    ['cheetah', 'cheetah'], ['leopard', 'cheetah'], ['tiger', 'cheetah'], ['jaguar', 'cheetah'],
+    ['penguin', 'penguin'], ['turtle', 'sea-turtle'], ['tortoise', 'sea-turtle'],
+    ['crocodile', 'crocodile'], ['alligator', 'crocodile'],
+    ['bear', 'bear'], ['panda', 'bear'], ['lion', 'lion'],
+    ['cow', 'cow'], ['ox', 'cow'], ['buffalo', 'cow'], ['bull', 'cow'],
+    ['dog', 'dog'], ['puppy', 'dog'], ['cat', 'cat'], ['kitten', 'cat'],
+    ['duck', 'duck'], ['goose', 'duck'], ['bird', 'bird'], ['sparrow', 'bird']
+  ];
+
+  function resolveKey(card) {
+    const id = String(card?.id || '').toLowerCase();
+    if (id !== 'default' && has(SOUNDS, id)) return id;
+    const baseId = id.replace(/-\d+$/, ''); // vd: "fire-truck-2", "dog-1712345678901"
+    if (baseId !== 'default' && has(SOUNDS, baseId)) return baseId;
+    const text = ` ${baseId} ${String(card?.en || '').toLowerCase()} `.replace(/[-_]+/g, ' ');
+    for (const [kw, key] of KEYWORDS) {
+      if (new RegExp(`\\b${kw}(e?s)?\\b`).test(text)) return key;
+    }
+    return 'default';
+  }
+
+  function stop() {
+    if (!current) return;
+    const { bus, sources, timer } = current;
+    current = null;
+    clearTimeout(timer);
+    try {
+      const now = ctx.currentTime;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(bus.gain.value, now);
+      bus.gain.linearRampToValueAtTime(0, now + 0.06);
+    } catch {
+      // ignore
+    }
+    setTimeout(() => {
+      sources.forEach((s) => {
+        try {
+          s.stop();
+        } catch {
+          // ignore
+        }
+      });
+      try {
+        bus.disconnect();
+      } catch {
+        // ignore
+      }
+    }, 90);
+  }
+
+  function begin(seconds) {
+    const c = getCtx();
+    if (!c) return null;
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    stop();
+    const bus = c.createGain();
+    bus.connect(masterIn);
+    const entry = { bus, sources: [], timer: 0 };
+    entry.timer = setTimeout(() => {
+      if (current === entry) current = null;
+      try {
+        bus.disconnect();
+      } catch {
+        // ignore
+      }
+    }, (seconds + 0.8) * 1000);
+    current = entry;
+    return { c, bus, sources: entry.sources };
+  }
+
+  // Cân bằng âm lượng giữa các âm thanh (đo bằng OfflineAudioContext)
+  const LEVELS = {
+    'police-car': 0.9, airplane: 1.2, train: 2.5, helicopter: 0.85, submarine: 1.8,
+    bicycle: 1.6, motorbike: 0.7, excavator: 0.8, 'cement-mixer': 0.8,
+    crab: 3, hippo: 0.8, frog: 1.3, owl: 0.8, parrot: 1.1, monkey: 0.7, cheetah: 0.75,
+    'sea-turtle': 2.5, crocodile: 0.8, bear: 0.7, lion: 0.65, cow: 0.9, dog: 0.7, cat: 0.6,
+    duck: 1.4, bird: 1.8, default: 2.5
+  };
+
+  // Phát âm thanh tổng hợp theo key
+  function play(key) {
+    const h = begin(SFX_LENGTH);
+    if (!h) return false;
+    const name = has(SOUNDS, key) ? key : 'default';
+    h.bus.gain.value = LEVELS[name] ?? 1;
+    try {
+      SOUNDS[name](makeKit(h.c, h.bus, h.sources), h.c.currentTime + 0.05);
+    } catch (err) {
+      console.warn('Lỗi tạo âm thanh:', key, err);
+    }
+    return true;
+  }
+
+  // Phát một AudioBuffer đã giải mã (từ file MP3)
+  function playBuffer(buffer) {
+    const h = begin(buffer.duration);
+    if (!h) return false;
+    const s = h.c.createBufferSource();
+    s.buffer = buffer;
+    s.connect(h.bus);
+    s.start();
+    h.sources.push(s);
+    return true;
+  }
+
+  // Tải & giải mã trước file MP3 (chạy song song trong lúc đang đọc tiếng Anh)
+  function preload(url) {
+    const c = getCtx();
+    if (!c || !url) return Promise.resolve(null);
+    if (bufferCache.has(url)) return bufferCache.get(url);
+    const p = fetch(url)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.arrayBuffer();
+      })
+      .then((ab) => new Promise((resolve, reject) => c.decodeAudioData(ab, resolve, reject)))
+      .catch(() => {
+        bufferCache.delete(url);
+        return null;
+      });
+    bufferCache.set(url, p);
+    return p;
+  }
+
+  return { unlock, play, playBuffer, preload, stop, resolveKey, SOUNDS, makeKit };
+})();
 
 // DOM Elements
 const viewHome = document.getElementById('view-home');
@@ -251,11 +1082,8 @@ function renderCurrentCard() {
   cardIpaEl.textContent = card.ipa || '';
   cardViEl.textContent = card.vi;
 
-  if (card.audio) {
-    btnPlaySfx.classList.remove('hidden');
-  } else {
-    btnPlaySfx.classList.add('hidden');
-  }
+  // Thẻ nào cũng có âm thanh (MP3 nếu có, không thì tự tổng hợp) => luôn hiện nút
+  btnPlaySfx.classList.remove('hidden');
 
   // Cập nhật URL để dễ chia sẻ / kiểm tra
   const url = new URL(window.location.href);
@@ -268,29 +1096,61 @@ function toggleFlip() {
   flashcardEl.classList.toggle('is-flipped', state.isFlipped);
 }
 
-// CHỈ PHÁT ÂM TIẾNG ANH
-function speakEnglish(text) {
-  if (!('speechSynthesis' in window)) {
-    showToast('Trình duyệt không hỗ trợ đọc giọng nói.');
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'en-US';
-  utter.rate = 0.88; // Đọc chậm rõ cho bé 1-5 tuổi
-  utter.pitch = 1.05;
+function getCurrentCard() {
+  const deck = state.decks.find((d) => d.id === state.currentDeckId);
+  return deck?.cards?.[state.currentCardIndex] || null;
+}
 
-  const voices = window.speechSynthesis.getVoices();
-  const enVoice =
-    voices.find((v) => v.lang === 'en-US') ||
-    voices.find((v) => v.lang && v.lang.startsWith('en'));
-  if (enVoice) {
-    utter.voice = enVoice;
-  }
-  window.speechSynthesis.speak(utter);
+// CHỈ PHÁT ÂM TIẾNG ANH – trả về Promise, resolve khi giọng đọc kết thúc
+function speakEnglish(text) {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window) || !text) {
+      if (text) showToast('Trình duyệt không hỗ trợ đọc giọng nói.');
+      resolve();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    clearTimeout(state.speechTimer);
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.88; // Đọc chậm rõ cho bé 1-5 tuổi
+    utter.pitch = 1.05;
+
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice =
+      voices.find((v) => v.lang === 'en-US') ||
+      voices.find((v) => v.lang && v.lang.startsWith('en'));
+    if (enVoice) {
+      utter.voice = enVoice;
+    }
+
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(state.speechTimer);
+      resolve();
+    };
+    // Phòng hờ: một số trình duyệt không bắn sự kiện onend
+    const armTimer = (ms) => {
+      clearTimeout(state.speechTimer);
+      state.speechTimer = setTimeout(finish, ms);
+    };
+    utter.onstart = () => armTimer(1000 + text.length * 160);
+    utter.onend = finish;
+    utter.onerror = finish;
+    armTimer(4000); // nếu giọng đọc không khởi động được
+
+    state.currentUtterance = utter; // giữ tham chiếu để Chrome không thu gom mất sự kiện
+    window.speechSynthesis.speak(utter);
+  });
 }
 
 function stopActiveAudio() {
+  state.playToken++; // hủy mọi chuỗi phát đang chờ
+  clearTimeout(state.sfxTimer);
+  clearTimeout(state.speechTimer);
   if (state.activeAudio) {
     state.activeAudio.pause();
     state.activeAudio.currentTime = 0;
@@ -299,17 +1159,73 @@ function stopActiveAudio() {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
+  SoundFX.stop();
 }
 
-function playCardSfx() {
-  const deck = state.decks.find((d) => d.id === state.currentDeckId);
-  const card = deck?.cards?.[state.currentCardIndex];
-  if (!card || !card.audio) return;
-  stopActiveAudio();
-  state.activeAudio = new Audio(card.audio);
-  state.activeAudio.play().catch(() => {
-    showToast('Không thể phát tệp âm thanh.');
+function waitMs(ms) {
+  return new Promise((resolve) => {
+    clearTimeout(state.sfxTimer);
+    state.sfxTimer = setTimeout(resolve, ms);
   });
+}
+
+// Phát file MP3 của thẻ. Trả về true nếu phát được.
+async function playCardMp3(card, token, bufferPromise) {
+  const buffer = await bufferPromise;
+  if (token !== state.playToken) return true;
+  if (buffer && SoundFX.playBuffer(buffer)) return true;
+
+  // Dự phòng: dùng thẻ <audio> (khi fetch bị chặn, vd. mở bằng file://)
+  const audio = new Audio(card.audio);
+  state.activeAudio = audio;
+  try {
+    await audio.play();
+    return true;
+  } catch {
+    if (state.activeAudio === audio) state.activeAudio = null;
+    return false;
+  }
+}
+
+// Ưu tiên MP3 trong card.audio, nếu không có/lỗi thì tự tổng hợp bằng Web Audio
+async function playCardSound(card, token, bufferPromise) {
+  if (!card || token !== state.playToken) return;
+  if (card.audio) {
+    const ok = await playCardMp3(card, token, bufferPromise);
+    if (ok || token !== state.playToken) return;
+  }
+  SoundFX.play(SoundFX.resolveKey(card));
+}
+
+// Đọc tiếng Anh -> nghỉ 0.5s -> phát âm thanh minh họa (2.5 - 3s)
+async function playCardSequence(card) {
+  if (!card) return;
+  stopActiveAudio();
+  const token = state.playToken;
+  SoundFX.unlock(); // phải gọi ngay trong sự kiện bấm (iOS)
+  const bufferPromise = card.audio ? SoundFX.preload(card.audio) : null;
+
+  await speakEnglish(card.en);
+  if (token !== state.playToken) return;
+
+  await waitMs(PAUSE_AFTER_SPEECH_MS);
+  if (token !== state.playToken) return;
+
+  await playCardSound(card, token, bufferPromise);
+}
+
+function playCurrentCardSequence() {
+  playCardSequence(getCurrentCard());
+}
+
+// Nút "Nghe âm thanh": chỉ phát âm thanh minh họa, không đọc
+function playCardSfx() {
+  const card = getCurrentCard();
+  if (!card) return;
+  stopActiveAudio();
+  const token = state.playToken;
+  SoundFX.unlock();
+  playCardSound(card, token, card.audio ? SoundFX.preload(card.audio) : null);
 }
 
 // XỬ LÝ URL KHI QUÉT QR (?card=... hoặc ?add_deck=...)
@@ -544,7 +1460,11 @@ function escapeHtml(str) {
 document.getElementById('btn-home').addEventListener('click', goHome);
 document.getElementById('btn-back-home').addEventListener('click', goHome);
 
-flashcardEl.addEventListener('click', toggleFlip);
+// Bấm vào thẻ: lật thẻ + đọc tiếng Anh rồi phát âm thanh minh họa
+flashcardEl.addEventListener('click', () => {
+  toggleFlip();
+  playCurrentCardSequence();
+});
 document.getElementById('btn-flip').addEventListener('click', toggleFlip);
 
 document.getElementById('btn-prev').addEventListener('click', () => {
@@ -563,17 +1483,9 @@ document.getElementById('btn-next').addEventListener('click', () => {
   renderCurrentCard();
 });
 
-document.getElementById('btn-speak-en').addEventListener('click', () => {
-  const deck = state.decks.find((d) => d.id === state.currentDeckId);
-  const card = deck?.cards?.[state.currentCardIndex];
-  if (card) speakEnglish(card.en);
-});
-
-document.getElementById('btn-quick-speak').addEventListener('click', () => {
-  const deck = state.decks.find((d) => d.id === state.currentDeckId);
-  const card = deck?.cards?.[state.currentCardIndex];
-  if (card) speakEnglish(card.en);
-});
+// Nút phát âm: đọc tiếng Anh -> nghỉ 0.5s -> âm thanh phương tiện / con vật
+document.getElementById('btn-speak-en').addEventListener('click', playCurrentCardSequence);
+document.getElementById('btn-quick-speak').addEventListener('click', playCurrentCardSequence);
 
 btnPlaySfx.addEventListener('click', playCardSfx);
 
