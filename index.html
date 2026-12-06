@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Âm Thanh Phương Tiện QR</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #121212;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        /* Màn hình hiển thị khi quét đúng mã QR của 1 xe */
+        #qr-player {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: #1e1e24;
+            padding: 40px 30px;
+            border-radius: 24px;
+            border: 2px solid #333;
+            max-width: 350px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .big-icon { font-size: 90px; margin-bottom: 10px; }
+        .vehicle-title { font-size: 28px; font-weight: bold; margin-bottom: 25px; }
+        .action-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            background-color: #e63946;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(230, 57, 70, 0.5);
+        }
+        .action-btn.playing {
+            background-color: #2a9d8f;
+            box-shadow: 0 0 20px rgba(42, 157, 143, 0.5);
+        }
+        .back-link {
+            margin-top: 25px;
+            color: #888;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Màn hình danh sách tổng hợp (khi vào link gốc không có đuôi QR) */
+        #menu-board {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .card {
+            background: #27272a;
+            padding: 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            border: 1px solid #3f3f46;
+        }
+        .card span { font-size: 40px; display: block; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+    <!-- Giao diện khi quét từ mã QR -->
+    <div id="qr-player">
+        <div class="big-icon" id="qr-icon">🚒</div>
+        <div class="vehicle-title" id="qr-name">Xe Cứu Hỏa</div>
+        <button class="action-btn" id="qr-btn" onclick="toggleCurrentSound()">🔊 BẤM ĐỂ PHÁT TIẾNG</button>
+        <div class="back-link" onclick="showAllVehicles()">Xem tất cả phương tiện khác</div>
+    </div>
+
+    <!-- Giao diện danh sách tất cả các xe -->
+    <div id="menu-container">
+        <h2>🚦 Chọn Phương Tiện</h2>
+        <div id="menu-board">
+            <div class="card" onclick="openVehicle('cuuhoa')"><span>🚒</span>Xe Cứu Hỏa</div>
+            <div class="card" onclick="openVehicle('canhsat')"><span>🚓</span>Xe Cảnh Sát</div>
+            <div class="card" onclick="openVehicle('cuuthuong')"><span>🚑</span>Xe Cứu Thương</div>
+            <div class="card" onclick="openVehicle('tauhoa')"><span>🚂</span>Còi Tàu Hỏa</div>
+        </div>
+    </div>
+
+    <script>
+        const vehicles = {
+            cuuhoa: { name: 'Xe Cứu Hỏa', icon: '🚒' },
+            canhsat: { name: 'Xe Cảnh Sát', icon: '🚓' },
+            cuuthuong: { name: 'Xe Cứu Thương', icon: '🚑' },
+            tauhoa: { name: 'Còi Tàu Hỏa', icon: '🚂' }
+        };
+
+        let audioCtx = null;
+        let currentInterval = null;
+        let activeOscillators = [];
+        let isPlaying = false;
+        let currentType = null;
+
+        // Kiểm tra đuôi link ?xe=... ngay khi mở web
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const xeParam = urlParams.get('xe');
+
+            if (xeParam && vehicles[xeParam]) {
+                setupQRScreen(xeParam);
+                // Thử tự động phát (sẽ chạy ngay trên máy tính, hoặc nếu trình duyệt cho phép)
+                try {
+                    startSound(xeParam);
+                } catch (e) {
+                    console.log("Trình duyệt chặn autoplay, chờ người dùng bấm nút.");
+                }
+            }
+        };
+
+        function setupQRScreen(type) {
+            currentType = type;
+            document.getElementById('menu-container').style.display = 'none';
+            document.getElementById('qr-player').style.display = 'flex';
+            document.getElementById('qr-icon').innerText = vehicles[type].icon;
+            document.getElementById('qr-name').innerText = vehicles[type].name;
+        }
+
+        function openVehicle(type) {
+            // Đổi URL mà không tải lại trang và phát tiếng luôn
+            window.history.pushState({}, '', '?xe=' + type);
+            setupQRScreen(type);
+            startSound(type);
+        }
+
+        function showAllVehicles() {
+            stopSound();
+            window.history.pushState({}, '', window.location.pathname);
+            document.getElementById('qr-player').style.display = 'none';
+            document.getElementById('menu-container').style.display = 'block';
+        }
+
+        function toggleCurrentSound() {
+            if (isPlaying) {
+                stopSound();
+            } else {
+                startSound(currentType);
+            }
+        }
+
+        function stopSound() {
+            if (currentInterval) clearInterval(currentInterval);
+            activeOscillators.forEach(osc => { try { osc.stop(); } catch (e) {} });
+            activeOscillators = [];
+            if (audioCtx) { audioCtx.close(); audioCtx = null; }
+            
+            isPlaying = false;
+            const btn = document.getElementById('qr-btn');
+            btn.innerText = '🔊 BẤM ĐỂ PHÁT TIẾNG';
+            btn.classList.remove('playing');
+        }
+
+        function startSound(type) {
+            stopSound();
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Nếu trình duyệt chặn, trạng thái sẽ là 'suspended'
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'cuuhoa') {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+                osc.connect(gainNode);
+                osc.start();
+                activeOscillators.push(osc);
+                let high = true;
+                currentInterval = setInterval(() => {
+                    osc.frequency.exponentialRampToValueAtTime(high ? 1100 : 450, audioCtx.currentTime + 1.4);
+                    high = !high;
+                }, 1400);
+            } else if (type === 'canhsat') {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.connect(gainNode);
+                osc.start();
+                activeOscillators.push(osc);
+                let high = true;
+                currentInterval = setInterval(() => {
+                    osc.frequency.exponentialRampToValueAtTime(high ? 1400 : 600, audioCtx.currentTime + 0.25);
+                    high = !high;
+                }, 250);
+            } else if (type === 'cuuthuong') {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.connect(gainNode);
+                osc.start();
+                activeOscillators.push(osc);
+                let high = true;
+                currentInterval = setInterval(() => {
+                    osc.frequency.setValueAtTime(high ? 600 : 800, audioCtx.currentTime);
+                    high = !high;
+                }, 500);
+            } else if (type === 'tauhoa') {
+                [140, 175, 220].forEach(freq => {
+                    const osc = audioCtx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    osc.connect(gainNode);
+                    osc.start();
+                    activeOscillators.push(osc);
+                });
+            }
+
+            // Chỉ cập nhật giao diện "Đang phát" nếu âm thanh thực sự được phép chạy
+            if (audioCtx.state === 'running') {
+                isPlaying = true;
+                const btn = document.getElementById('qr-btn');
+                btn.innerText = '🛑 ĐANG PHÁT (BẤM ĐỂ TẮT)';
+                btn.classList.add('playing');
+            }
+        }
+    </script>
+</body>
+</html>
