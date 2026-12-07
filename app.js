@@ -43,7 +43,36 @@ const FALLBACK_DECKS = [
       { id: 'penguin', en: 'Penguin', vi: 'Chim cánh cụt', ipa: '/ˈpeŋɡwɪn/', soundText: 'Quạc quạc!', emoji: '🐧', image: '', audio: '' },
       { id: 'sea-turtle', en: 'Sea turtle', vi: 'Rùa biển', ipa: '/ˈsiː ˌtɜːrtl/', soundText: 'Bơi bơi!', emoji: '🐢', image: '', audio: '' },
       { id: 'crocodile', en: 'Crocodile', vi: 'Cá sấu', ipa: '/ˈkrɒkədaɪl/', soundText: 'Đớp đớp!', emoji: '🐊', image: '', audio: '' },
-      { id: 'bear', en: 'Bear', vi: 'Con gấu', ipa: '/ber/', soundText: 'Gầm gừ!', emoji: '🐻', image: '', audio: '' }
+      { id: 'bear', en: 'Bear', vi: 'Con gấu', ipa: '/ber/', soundText: 'Gầm gừ!', emoji: '🐻', image: '', audio: '' },
+      { id: 'leopard', en: 'Leopard', vi: 'Con báo hoa mai', ipa: '/ˈlep.əd/', soundText: 'Grừ grừ!', emoji: '🐆', image: '', audio: '' },
+      { id: 'tiger', en: 'Tiger', vi: 'Con hổ', ipa: '/ˈtaɪ.ɡɚ/', soundText: 'Gràoo!', emoji: '🐅', image: '', audio: '' },
+      { id: 'elephant', en: 'Elephant', vi: 'Con voi', ipa: '/ˈel.ə.fənt/', soundText: 'Púuu púuu!', emoji: '🐘', image: '', audio: '' },
+      { id: 'lion', en: 'Lion', vi: 'Sư tử', ipa: '/ˈlaɪ.ən/', soundText: 'Gàooo!', emoji: '🦁', image: '', audio: '' },
+      { id: 'sheep', en: 'Sheep', vi: 'Con cừu', ipa: '/ʃiːp/', soundText: 'Be be!', emoji: '🐑', image: '', audio: '' },
+      { id: 'squid', en: 'Squid', vi: 'Con mực', ipa: '/skwɪd/', soundText: 'Phụt phụt!', emoji: '🦑', image: '', audio: '' },
+      { id: 'jellyfish', en: 'Jellyfish', vi: 'Con sứa', ipa: '/ˈdʒel.i.fɪʃ/', soundText: 'Bồng bềnh!', emoji: '🪼', image: '', audio: '' },
+      { id: 'starfish', en: 'Starfish', vi: 'Sao biển', ipa: '/ˈstɑːr.fɪʃ/', soundText: 'Lấp lánh!', emoji: '⭐', image: '', audio: '' },
+      { id: 'dolphin', en: 'Dolphin', vi: 'Cá heo', ipa: '/ˈdɑːl.fɪn/', soundText: 'Éc éc!', emoji: '🐬', image: '', audio: '' },
+      { id: 'duck', en: 'Duck', vi: 'Con vịt', ipa: '/dʌk/', soundText: 'Cạp cạp!', emoji: '🦆', image: '', audio: '' },
+      { id: 'butterfly', en: 'Butterfly', vi: 'Con bướm', ipa: '/ˈbʌt.ə.flaɪ/', soundText: 'Rập rờn!', emoji: '🦋', image: '', audio: '' },
+      { id: 'bat', en: 'Bat', vi: 'Con dơi', ipa: '/bæt/', soundText: 'Chít chít!', emoji: '🦇', image: '', audio: '' },
+      { id: 'pigeon', en: 'Pigeon', vi: 'Con chim bồ câu', ipa: '/ˈpɪdʒ.ən/', soundText: 'Gù gù!', emoji: '🕊️', image: '', audio: '' },
+      { id: 'tortoise', en: 'Tortoise', vi: 'Con rùa', ipa: '/ˈtɔː.təs/', soundText: 'Chậm chậm!', emoji: '🐢', image: '', audio: '' },
+      { id: 'goose', en: 'Goose', vi: 'Con ngỗng', ipa: '/ɡuːs/', soundText: 'Quác quác!', emoji: '🪿', image: '', audio: '' },
+      { id: 'seal', en: 'Seal', vi: 'Con hải cẩu', ipa: '/siːl/', soundText: 'Âu âu!', emoji: '🦭', image: '', audio: '' },
+      { id: 'otter', en: 'Otter', vi: 'Con rái cá', ipa: '/ˈɒt.ər/', soundText: 'Lách tách!', emoji: '🦦', image: '', audio: '' },
+      { id: 'octopus', en: 'Octopus', vi: 'Bạch tuộc', ipa: '/ˈɒk.tə.pəs/', soundText: 'Ngọ nguậy!', emoji: '🐙', image: '', audio: '' },
+      { id: 'whale', en: 'Whale', vi: 'Cá voi', ipa: '/weɪl/', soundText: 'Uuu uuu!', emoji: '🐋', image: '', audio: '' },
+      { id: 'eagle', en: 'Eagle', vi: 'Đại bàng', ipa: '/ˈiː.ɡəl/', soundText: 'Kiéc kiéc!', emoji: '🦅', image: '', audio: '' },
+      { id: 'snake', en: 'Snake', vi: 'Rắn', ipa: '/sneɪk/', soundText: 'Xì xì!', emoji: '🐍', image: '', audio: '' },
+      { id: 'shark', en: 'Shark', vi: 'Cá mập', ipa: '/ʃɑːk/', soundText: 'Ngoạm ngoạm!', emoji: '🦈', image: '', audio: '' },
+      { id: 'hedgehog', en: 'Hedgehog', vi: 'Nhím', ipa: '/ˈhedʒ.hɒɡ/', soundText: 'Khụt khịt!', emoji: '🦔', image: '', audio: '' },
+      { id: 'fox', en: 'Fox', vi: 'Cáo', ipa: '/fɒks/', soundText: 'Ẳng ẳng!', emoji: '🦊', image: '', audio: '' },
+      { id: 'rabbit', en: 'Rabbit', vi: 'Thỏ', ipa: '/ˈræb.ɪt/', soundText: 'Nhảy nhảy!', emoji: '🐇', image: '', audio: '' },
+      { id: 'chicken', en: 'Chicken', vi: 'Gà', ipa: '/ˈtʃɪk.ɪn/', soundText: 'Cục ta cục tác!', emoji: '🐔', image: '', audio: '' },
+      { id: 'cow', en: 'Cow', vi: 'Bò', ipa: '/kaʊ/', soundText: 'Ụm bò!', emoji: '🐄', image: '', audio: '' },
+      { id: 'pig', en: 'Pig', vi: 'Heo', ipa: '/pɪɡ/', soundText: 'Ụt ịt!', emoji: '🐖', image: '', audio: '' },
+      { id: 'deer', en: 'Deer', vi: 'Nai', ipa: '/dɪər/', soundText: 'Lộc cộc!', emoji: '🦌', image: '', audio: '' }
     ]
   },
   {
@@ -711,7 +740,285 @@ const SoundFX = (() => {
       k.voice(t + 1.35, 1.5, { pitch: [[0, 80], [0.5, 145], [1.0, 115], [1.5, 65]], formants: fm, rough: { rate: 36, depth: 0.8 }, noise: 0.5, gain: 0.55, attack: 0.2, release: 0.5, drive: 5 });
     },
 
-    // ---------- DỰ PHÒNG CHO THẺ MỚI THÊM (nhận diện theo từ khóa) ----------
+    // ---------- ĐỘNG VẬT BỔ SUNG ----------
+    leopard(k, t) {
+      // Báo hoa mai gầm kiểu "cưa gỗ": thở ra - hít vào "grừ grừ"
+      const fm = [{ f: 500, q: 2, g: 3 }, { f: 1200, q: 3, g: 1.2 }];
+      for (let i = 0; i < 8; i++) {
+        const s = 0.05 + i * 0.34;
+        const out = i % 2 === 0;
+        k.voice(t + s, out ? 0.24 : 0.18, {
+          pitch: out ? [[0, 95], [0.24, 70]] : [[0, 70], [0.18, 85]],
+          formants: fm, rough: { rate: 30, depth: 0.8 }, noise: out ? 0.45 : 0.9,
+          gain: out ? 0.5 : 0.3, attack: 0.03, release: 0.08, drive: 3
+        });
+      }
+    },
+
+    tiger(k, t) {
+      // Hổ gầm vang "Gràoo" rồi gừ gừ trầm
+      k.voice(t + 0.05, 1.7, { pitch: [[0, 90], [0.35, 170], [0.9, 140], [1.7, 70]], formants: [{ f: 450, to: 380, q: 2, g: 3 }, { f: 1050, q: 3, g: 1.5 }, { f: 2500, q: 4, g: 0.5 }], rough: { rate: 28, depth: 0.85 }, noise: 0.5, gain: 0.55, attack: 0.12, release: 0.6, drive: 5 });
+      k.voice(t + 2.0, 0.8, { pitch: [[0, 60], [0.8, 50]], formants: [{ f: 300, q: 1.5, g: 3 }, { f: 800, q: 3, g: 1 }], rough: { rate: 22, depth: 0.9 }, noise: 0.6, gain: 0.45, attack: 0.15, release: 0.3, drive: 3 });
+    },
+
+    elephant(k, t) {
+      // Voi rống bằng vòi như kèn "Púuu púuu" + bước chân thình thịch
+      const fm = [{ f: 900, to: 1300, q: 2, g: 3 }, { f: 2200, q: 3, g: 1.5 }, { f: 3500, q: 4, g: 0.6 }];
+      k.voice(t + 0.05, 1.4, { pitch: [[0, 350], [0.25, 520], [0.9, 560], [1.4, 420]], formants: fm, rough: { rate: 45, depth: 0.5 }, vibrato: { rate: 9, depth: 20 }, noise: 0.25, gain: 0.45, attack: 0.08, release: 0.35, drive: 4 });
+      k.voice(t + 1.7, 1.0, { pitch: [[0, 420], [0.2, 600], [1.0, 380]], formants: fm, rough: { rate: 50, depth: 0.5 }, vibrato: { rate: 10, depth: 25 }, noise: 0.25, gain: 0.42, attack: 0.06, release: 0.35, drive: 4 });
+      [1.5, 2.75].forEach((s) => k.tone('sine', 70, t + s, 0.25, { to: 35, gain: 0.5, perc: true }));
+    },
+
+    sheep(k, t) {
+      // Cừu kêu "Be be" rung rung
+      const baa = (s, d, f) =>
+        k.voice(t + s, d, { pitch: [[0, f], [0.1, f * 1.15], [d, f * 0.9]], formants: [{ f: 700, to: 900, q: 3, g: 3 }, { f: 1700, q: 4, g: 1.5 }], rough: { wave: 'sine', rate: 9, depth: 0.7 }, noise: 0.08, gain: 0.45, attack: 0.04, release: 0.2 });
+      baa(0.05, 0.9, 320);
+      baa(1.25, 1.3, 300);
+    },
+
+    squid(k, t) {
+      // Mực phun nước "phụt phụt" + bong bóng
+      [0.1, 0.9, 1.7].forEach((s) => {
+        k.noiseNote(t + s, 0.35, { type: 'bandpass', freq: 1400, to: 300, Q: 1.5, gain: 0.5, attack: 0.01, release: 0.25 });
+        k.tone('sine', 200, t + s, 0.15, { to: 70, gain: 0.4, perc: true });
+        for (let j = 0; j < 4; j++) bubble(k, t + s + 0.1 + rand(0, 0.5), 0.1);
+      });
+      k.noiseNote(t, 2.9, { type: 'lowpass', freq: 300, Q: 0.7, gain: 0.15, attack: 0.4, release: 0.5 });
+    },
+
+    jellyfish(k, t) {
+      // Sứa trôi "bồng bềnh": hợp âm mơ màng lượn sóng + bong bóng
+      const D = 2.9;
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        const o = k.tone('sine', f, t, D, { gain: 0.12, attack: 0.6, release: 0.9 });
+        k.lfo('sine', 0.7 + i * 0.2, f * 0.01, t, t + D, o.frequency);
+      });
+      [0.2, 1.1, 2.0].forEach((s) => k.noiseNote(t + s, 0.7, { type: 'lowpass', freq: 500, Q: 0.7, gain: 0.15, attack: 0.3, release: 0.4 }));
+      for (let i = 0; i < 10; i++) bubble(k, t + rand(0.2, 2.7), 0.07);
+    },
+
+    starfish(k, t) {
+      // Sao biển "lấp lánh": tiếng chuông nhỏ lung linh + sóng biển
+      const notes = [1568, 1760, 2093, 2349, 2637, 3136];
+      for (let i = 0; i < 14; i++) {
+        const f = notes[Math.floor(rand(0, notes.length))];
+        k.tone('sine', f, t + 0.05 + i * 0.18 + rand(0, 0.03), 0.5, { gain: 0.14, perc: true });
+        k.tone('sine', f * 2.01, t + 0.05 + i * 0.18, 0.2, { gain: 0.03, perc: true });
+      }
+      const wl = k.filter('lowpass', 500, 0.5);
+      const wg = k.gain(0, wl);
+      k.ramp(wg.gain, t, [[0, 0.0001], [0.8, 0.12], [1.6, 0.04], [2.4, 0.12], [2.9, 0.0001]]);
+      k.noise(t, t + 2.9, wg);
+    },
+
+    dolphin(k, t) {
+      // Cá heo: tiếng lách cách + huýt sáo "éc éc"
+      for (let x = 0.05; x < 0.8; x += Math.max(0.025, 0.07 - x * 0.06)) {
+        k.noiseNote(t + x, 0.01, { type: 'highpass', freq: 3000, Q: 0.7, gain: 0.3, perc: true });
+      }
+      const whistle = (s, d, pts) => k.voice(t + s, d, { wave: 'sine', pitch: pts, lowpass: 8000, vibrato: { rate: 12, depth: 60 }, gain: 0.3, attack: 0.02, release: 0.06 });
+      whistle(0.9, 0.45, [[0, 1800], [0.2, 3200], [0.45, 2400]]);
+      whistle(1.45, 0.22, [[0, 2600], [0.22, 3800]]);
+      whistle(1.75, 0.22, [[0, 2600], [0.22, 3800]]);
+      whistle(2.15, 0.6, [[0, 2000], [0.3, 3500], [0.6, 1800]]);
+    },
+
+    butterfly(k, t) {
+      // Bướm vỗ cánh "rập rờn" + giai điệu nhẹ nhàng
+      [[0.05, 0.7], [1.0, 0.7], [1.95, 0.8]].forEach(([s, d]) => {
+        for (let x = 0; x < d; x += 1 / 14) k.noiseNote(t + s + x, 0.05, { type: 'bandpass', freq: 1200, Q: 1, gain: 0.18, perc: true });
+      });
+      [784, 988, 1175, 1568, 1175, 988, 1319, 1568].forEach((f, i) => k.tone('sine', f, t + 0.1 + i * 0.33, 0.45, { gain: 0.12, perc: true }));
+    },
+
+    bat(k, t) {
+      // Dơi kêu "chít chít" + đập cánh phành phạch
+      [0.05, 0.75, 1.45, 2.15].forEach((g0) => {
+        for (let i = 0; i < 3; i++) {
+          k.tone('sine', 5200, t + g0 + i * 0.09, 0.05, { to: 3200, gain: 0.22, attack: 0.003, release: 0.02 });
+          k.tone('triangle', 2600, t + g0 + i * 0.09, 0.05, { to: 1600, gain: 0.06, attack: 0.003, release: 0.02 });
+        }
+      });
+      for (let x = 0.3; x < 2.8; x += 0.22) k.noiseNote(t + x, 0.08, { type: 'lowpass', freq: 600, Q: 0.8, gain: 0.25, perc: true });
+    },
+
+    pigeon(k, t) {
+      // Bồ câu "gù gù"
+      const fm = [{ f: 450, q: 2, g: 3 }, { f: 900, q: 3, g: 0.6 }];
+      const coo = (s) => {
+        k.voice(t + s, 0.35, { wave: 'triangle', pitch: [[0, 380], [0.15, 460], [0.35, 400]], formants: fm, rough: { wave: 'sine', rate: 28, depth: 0.6 }, gain: 0.45, attack: 0.05, release: 0.12 });
+        k.voice(t + s + 0.42, 0.55, { wave: 'triangle', pitch: [[0, 470], [0.2, 500], [0.55, 360]], formants: fm, gain: 0.45, attack: 0.04, release: 0.25 });
+      };
+      coo(0.05);
+      coo(1.15);
+      k.voice(t + 2.3, 0.45, { wave: 'triangle', pitch: [[0, 420], [0.15, 480], [0.45, 370]], formants: fm, rough: { wave: 'sine', rate: 28, depth: 0.5 }, gain: 0.4, attack: 0.04, release: 0.2 });
+    },
+
+    tortoise(k, t) {
+      // Rùa bò "chậm chậm": bước chân nặng nề + nhai rau nhóp nhép
+      [0.1, 0.75, 1.4, 2.05].forEach((s, i) => {
+        k.tone('sine', 110 - (i % 2) * 15, t + s, 0.25, { to: 50, gain: 0.55, perc: true });
+        k.noiseNote(t + s, 0.12, { type: 'lowpass', freq: 700, Q: 1, gain: 0.25, perc: true });
+        k.noiseNote(t + s + 0.12, 0.35, { type: 'bandpass', freq: 2200, Q: 1, gain: 0.08, attack: 0.1, release: 0.2 });
+      });
+      [2.4, 2.58].forEach((s) => k.noiseNote(t + s, 0.08, { type: 'bandpass', freq: 1500, Q: 2, gain: 0.3, perc: true }));
+    },
+
+    goose(k, t) {
+      // Ngỗng kêu "quác quác" to, khàn
+      const honk = (s, d, f) =>
+        k.voice(t + s, d, { pitch: [[0, f], [d * 0.3, f * 1.2], [d, f * 0.95]], formants: [{ f: 800, q: 3, g: 3 }, { f: 1900, q: 4, g: 2 }, { f: 3000, q: 5, g: 0.7 }], rough: { rate: 55, depth: 0.4 }, noise: 0.15, gain: 0.45, attack: 0.015, release: 0.06, drive: 3 });
+      [[0.05, 0.28, 330], [0.42, 0.3, 350], [1.0, 0.26, 320], [1.33, 0.26, 345], [1.66, 0.32, 360], [2.25, 0.4, 340]].forEach(([s, d, f]) => honk(s, d, f));
+    },
+
+    seal(k, t) {
+      // Hải cẩu sủa "âu âu"
+      const bark = (s, f) =>
+        k.voice(t + s, 0.25, { pitch: [[0, f], [0.08, f * 1.25], [0.25, f * 0.8]], formants: [{ f: 900, to: 500, q: 2.5, g: 3 }, { f: 1500, to: 900, q: 3, g: 1.5 }], rough: { rate: 35, depth: 0.5 }, noise: 0.2, gain: 0.5, attack: 0.02, release: 0.08, drive: 2.5 });
+      [0.05, 0.4, 0.75, 1.4, 1.75, 2.4].forEach((s, i) => bark(s, 260 + (i % 3) * 20));
+    },
+
+    otter(k, t) {
+      // Rái cá: té nước, kêu "chít", đập vỏ sò "lách tách"
+      [0.05, 1.5].forEach((s) => {
+        k.noiseNote(t + s, 0.5, { type: 'bandpass', freq: 2500, to: 600, Q: 0.8, gain: 0.4, attack: 0.005, release: 0.35 });
+        for (let j = 0; j < 5; j++) bubble(k, t + s + rand(0.1, 0.5), 0.08);
+      });
+      [0.6, 0.75, 0.9, 2.1, 2.25].forEach((s) =>
+        k.voice(t + s, 0.1, { pitch: [[0, 1800], [0.05, 2400], [0.1, 1600]], formants: [{ f: 2500, q: 3, g: 3 }], gain: 0.3, attack: 0.005, release: 0.03 })
+      );
+      [1.1, 1.22, 1.34, 2.5, 2.62].forEach((s) => k.noiseNote(t + s, 0.03, { type: 'bandpass', freq: 3500, Q: 3, gain: 0.5, perc: true }));
+    },
+
+    octopus(k, t) {
+      // Bạch tuộc "ngọ nguậy": tiếng lò xo lắc lư + bong bóng
+      [0.05, 0.75, 1.45, 2.15].forEach((s, i) => {
+        const o = k.tone('sine', 220 + i * 30, t + s, 0.55, { gain: 0.35, attack: 0.02, release: 0.2 });
+        k.lfo('sine', 9, 60, t + s, t + s + 0.55, o.frequency);
+        k.noiseNote(t + s, 0.15, { type: 'lowpass', freq: 900, Q: 4, gain: 0.2, perc: true });
+      });
+      for (let i = 0; i < 10; i++) bubble(k, t + rand(0.1, 2.75), 0.08);
+    },
+
+    whale(k, t) {
+      // Cá voi hát "Uuu uuu" vang vọng dưới đại dương
+      const wet = k.gain(0.3);
+      const dl = k.ctx.createDelay(1);
+      dl.delayTime.value = 0.3;
+      dl.connect(wet);
+      const fb = k.gain(0.25, dl);
+      dl.connect(fb);
+      const mix = k.gain(1);
+      mix.connect(dl);
+      const moan = (s, d, pts) =>
+        k.voice(t + s, d, { wave: 'triangle', pitch: pts, formants: [{ f: 500, q: 1.5, g: 3 }, { f: 1000, q: 2, g: 0.8 }], vibrato: { rate: 4, depth: 6 }, gain: 0.5, attack: 0.25, release: 0.4, noise: 0.03, dest: mix });
+      moan(0.05, 1.3, [[0, 220], [0.5, 420], [1.3, 300]]);
+      moan(1.45, 1.15, [[0, 320], [0.4, 600], [0.8, 520], [1.15, 260]]);
+      k.noiseNote(t, 2.9, { type: 'lowpass', freq: 250, Q: 0.7, gain: 0.15, attack: 0.5, release: 0.6 });
+    },
+
+    eagle(k, t) {
+      // Đại bàng rít "kiéc kiéc" + vỗ cánh vù
+      const scree = (s, d, f) =>
+        k.voice(t + s, d, { pitch: [[0, f * 1.15], [d * 0.2, f * 1.25], [d, f * 0.75]], formants: [{ f: 2500, q: 3, g: 3 }, { f: 4000, q: 4, g: 1.2 }], rough: { rate: 70, depth: 0.5 }, noise: 0.25, gain: 0.4, attack: 0.01, release: d * 0.4, drive: 3 });
+      scree(0.05, 0.7, 1800);
+      [0.95, 1.15, 1.35].forEach((s) => scree(s, 0.15, 2000));
+      scree(1.85, 0.9, 1700);
+      k.noiseNote(t + 1.2, 0.6, { type: 'bandpass', freq: 400, to: 1200, Q: 0.8, gain: 0.2, attack: 0.25, release: 0.3 });
+    },
+
+    snake(k, t) {
+      // Rắn "xì xì" + lắc đuôi rè rè
+      k.noiseNote(t + 0.05, 0.9, { type: 'highpass', freq: 3500, Q: 0.7, gain: 0.35, attack: 0.08, release: 0.3 });
+      k.noiseNote(t + 1.15, 1.0, { type: 'highpass', freq: 3800, Q: 0.7, gain: 0.35, attack: 0.08, release: 0.35 });
+      for (let x = 2.25; x < 2.85; x += 1 / 30) k.noiseNote(t + x, 0.02, { type: 'bandpass', freq: 4500, Q: 1.5, gain: 0.25, perc: true });
+    },
+
+    shark(k, t) {
+      // Cá mập: nhạc "tèn tén" dồn dập rồi "ngoạm ngoạm"
+      const lp = k.filter('lowpass', 400, 1);
+      let s = 0.05;
+      let gap = 0.5;
+      for (let i = 0; i < 7; i++) {
+        k.tone('sawtooth', i % 2 ? 87.31 : 82.41, t + s, 0.22, { gain: 0.4, attack: 0.02, release: 0.12, dest: lp });
+        s += gap;
+        gap = Math.max(0.2, gap * 0.8);
+      }
+      const chomp = (x) => {
+        k.noiseNote(t + x, 0.06, { type: 'bandpass', freq: 1200, Q: 1.5, gain: 0.6, perc: true });
+        k.tone('sine', 150, t + x, 0.2, { to: 45, gain: 0.6, perc: true });
+      };
+      chomp(2.25);
+      chomp(2.55);
+      k.noiseNote(t, 2.9, { type: 'lowpass', freq: 250, Q: 0.7, gain: 0.15, attack: 0.3, release: 0.4 });
+      for (let i = 0; i < 6; i++) bubble(k, t + rand(0.2, 2.7), 0.07);
+    },
+
+    hedgehog(k, t) {
+      // Nhím đánh hơi "khụt khịt" + lá khô sột soạt
+      [0.05, 0.9, 1.75].forEach((g0) => {
+        for (let i = 0; i < 4; i++) k.noiseNote(t + g0 + i * 0.11, 0.07, { type: 'bandpass', freq: rand(1800, 2800), Q: 2, gain: 0.35, attack: 0.01, release: 0.05 });
+        k.voice(t + g0 + 0.5, 0.12, { pitch: [[0, 700], [0.12, 900]], formants: [{ f: 1400, q: 3, g: 3 }], noise: 0.2, gain: 0.25, attack: 0.01, release: 0.04 });
+      });
+      for (let i = 0; i < 20; i++) k.noiseNote(t + rand(0.05, 2.8), rand(0.03, 0.08), { type: 'highpass', freq: 3000, Q: 0.7, gain: rand(0.04, 0.1), perc: true });
+    },
+
+    fox(k, t) {
+      // Cáo sủa "ẳng ẳng" rồi tru lên
+      const fm = [{ f: 1200, q: 2.5, g: 3 }, { f: 2400, q: 3, g: 1.3 }];
+      const yip = (s, f) => k.voice(t + s, 0.14, { pitch: [[0, f], [0.04, f * 1.35], [0.14, f * 0.9]], formants: fm, rough: { rate: 40, depth: 0.3 }, noise: 0.25, gain: 0.45, attack: 0.01, release: 0.06, drive: 2 });
+      [0.05, 0.3, 0.55, 1.2, 1.45].forEach((s, i) => yip(s, 650 + (i % 2) * 60));
+      k.voice(t + 1.95, 0.75, { pitch: [[0, 700], [0.2, 1100], [0.75, 600]], formants: fm, rough: { rate: 45, depth: 0.5 }, noise: 0.3, gain: 0.42, attack: 0.03, release: 0.3, drive: 2 });
+    },
+
+    rabbit(k, t) {
+      // Thỏ "nhảy nhảy" tưng tưng + gặm cà rốt rốp rốp
+      [0.05, 0.6, 1.15, 1.7].forEach((s, i) => {
+        k.tone('sine', 300 + i * 40, t + s, 0.25, { to: 900 + i * 80, gain: 0.25, attack: 0.01, release: 0.08 });
+        k.tone('sine', 120, t + s + 0.28, 0.12, { to: 60, gain: 0.5, perc: true });
+      });
+      for (let i = 0; i < 5; i++) k.noiseNote(t + 2.2 + i * 0.12, 0.05, { type: 'bandpass', freq: rand(2000, 3200), Q: 2, gain: 0.35, perc: true });
+    },
+
+    chicken(k, t) {
+      // Gà mái "cục ta cục tác"
+      const fm = [{ f: 1000, q: 3, g: 3 }, { f: 2200, q: 4, g: 1.3 }];
+      const cluck = (s, f = 420) => k.voice(t + s, 0.09, { pitch: [[0, f], [0.09, f * 0.85]], formants: fm, noise: 0.2, gain: 0.4, attack: 0.005, release: 0.04, drive: 2 });
+      const tac = (s, d) => k.voice(t + s, d, { pitch: [[0, 600], [0.08, 900], [d, 750]], formants: [{ f: 1300, q: 3, g: 3 }, { f: 2600, q: 4, g: 1.3 }], rough: { rate: 50, depth: 0.4 }, noise: 0.2, gain: 0.45, attack: 0.02, release: 0.12, drive: 2.5 });
+      [0.05, 1.3].forEach((s) => {
+        cluck(s);
+        cluck(s + 0.18, 380);
+        cluck(s + 0.38);
+        tac(s + 0.56, 0.45);
+      });
+      cluck(2.45);
+      cluck(2.62, 400);
+    },
+
+    pig(k, t) {
+      // Heo kêu "ụt ịt"
+      const oink = (s, d, f) =>
+        k.voice(t + s, d, { pitch: [[0, f], [d * 0.4, f * 1.2], [d, f * 0.9]], formants: [{ f: 600, q: 2, g: 3 }, { f: 1400, q: 3, g: 1.5 }, { f: 2500, q: 5, g: 0.6 }], rough: { rate: 38, depth: 0.7 }, noise: 0.45, gain: 0.5, attack: 0.02, release: 0.07, drive: 3 });
+      [[0.05, 0.2, 170], [0.32, 0.24, 200], [1.0, 0.2, 165], [1.27, 0.26, 195], [1.95, 0.18, 180], [2.2, 0.18, 185], [2.45, 0.3, 210]].forEach(([s, d, f]) => oink(s, d, f));
+    },
+
+    deer(k, t) {
+      // Nai chạy "lộc cộc" rồi kêu gọi bầy
+      const clop = (s, f) => {
+        k.noiseNote(s, 0.04, { type: 'bandpass', freq: f, Q: 6, gain: 0.6, perc: true });
+        k.tone('triangle', f * 0.5, s, 0.06, { gain: 0.2, perc: true });
+      };
+      for (let i = 0; i < 4; i++) {
+        const b = 0.05 + i * 0.42;
+        clop(t + b, 1300);
+        clop(t + b + 0.1, 1000);
+        clop(t + b + 0.2, 1150);
+      }
+      k.voice(t + 1.85, 0.8, { pitch: [[0, 700], [0.15, 1000], [0.8, 650]], formants: [{ f: 1100, to: 900, q: 3, g: 3 }, { f: 2300, q: 4, g: 1.2 }], rough: { wave: 'sine', rate: 7, depth: 0.4 }, noise: 0.15, gain: 0.4, attack: 0.05, release: 0.3 });
+    },
+
+    // ---------- lion, cow, duck đã có sẵn bên dưới; dog, cat, bird dùng cho thẻ tự thêm ----------
     lion(k, t) {
       k.voice(t + 0.05, 2.7, { pitch: [[0, 70], [0.6, 150], [1.4, 120], [2.7, 55]], formants: [{ f: 420, to: 350, q: 2, g: 3 }, { f: 1000, q: 3, g: 1.5 }, { f: 2300, q: 4, g: 0.5 }], rough: { rate: 30, depth: 0.85 }, noise: 0.5, gain: 0.55, attack: 0.3, release: 0.9, drive: 5 });
     },
@@ -777,13 +1084,28 @@ const SoundFX = (() => {
     ['crab', 'crab'], ['hippo', 'hippo'], ['hippopotamus', 'hippo'], ['koala', 'koala'],
     ['frog', 'frog'], ['toad', 'frog'], ['owl', 'owl'], ['parrot', 'parrot'],
     ['monkey', 'monkey'], ['gorilla', 'monkey'], ['chimpanzee', 'monkey'],
-    ['cheetah', 'cheetah'], ['leopard', 'cheetah'], ['tiger', 'cheetah'], ['jaguar', 'cheetah'],
-    ['penguin', 'penguin'], ['turtle', 'sea-turtle'], ['tortoise', 'sea-turtle'],
+    ['cheetah', 'cheetah'], ['leopard', 'leopard'], ['jaguar', 'leopard'], ['panther', 'leopard'], ['tiger', 'tiger'],
+    ['penguin', 'penguin'], ['sea turtle', 'sea-turtle'], ['turtle', 'sea-turtle'], ['tortoise', 'tortoise'],
     ['crocodile', 'crocodile'], ['alligator', 'crocodile'],
+    ['sea lion', 'seal'], ['seal', 'seal'], ['walrus', 'seal'],
     ['bear', 'bear'], ['panda', 'bear'], ['lion', 'lion'],
+    ['elephant', 'elephant'], ['mammoth', 'elephant'],
+    ['sheep', 'sheep'], ['lamb', 'sheep'], ['goat', 'sheep'],
+    ['jellyfish', 'jellyfish'], ['starfish', 'starfish'], ['sea star', 'starfish'],
+    ['squid', 'squid'], ['cuttlefish', 'squid'], ['octopus', 'octopus'], ['octopi', 'octopus'],
+    ['dolphin', 'dolphin'], ['porpoise', 'dolphin'], ['whale', 'whale'], ['orca', 'whale'],
+    ['shark', 'shark'], ['otter', 'otter'], ['beaver', 'otter'],
+    ['butterfly', 'butterfly'], ['butterflies', 'butterfly'], ['moth', 'butterfly'],
+    ['bat', 'bat'], ['pigeon', 'pigeon'], ['dove', 'pigeon'],
+    ['eagle', 'eagle'], ['hawk', 'eagle'], ['falcon', 'eagle'],
+    ['snake', 'snake'], ['cobra', 'snake'], ['python', 'snake'], ['viper', 'snake'],
+    ['hedgehog', 'hedgehog'], ['porcupine', 'hedgehog'], ['fox', 'fox'], ['wolf', 'fox'],
+    ['rabbit', 'rabbit'], ['bunny', 'rabbit'], ['hare', 'rabbit'],
+    ['chicken', 'chicken'], ['hen', 'chicken'], ['rooster', 'chicken'],
+    ['pig', 'pig'], ['piglet', 'pig'], ['deer', 'deer'], ['reindeer', 'deer'], ['moose', 'deer'],
     ['cow', 'cow'], ['ox', 'cow'], ['buffalo', 'cow'], ['bull', 'cow'],
     ['dog', 'dog'], ['puppy', 'dog'], ['cat', 'cat'], ['kitten', 'cat'],
-    ['duck', 'duck'], ['goose', 'duck'], ['bird', 'bird'], ['sparrow', 'bird']
+    ['goose', 'goose'], ['geese', 'goose'], ['duck', 'duck'], ['bird', 'bird'], ['sparrow', 'bird']
   ];
 
   function resolveKey(card) {
@@ -853,7 +1175,11 @@ const SoundFX = (() => {
     bicycle: 1.6, motorbike: 0.7, excavator: 0.8, 'cement-mixer': 0.8,
     crab: 3, hippo: 0.8, frog: 1.3, owl: 0.8, parrot: 1.1, monkey: 0.7, cheetah: 0.75,
     'sea-turtle': 2.5, crocodile: 0.8, bear: 0.7, lion: 0.65, cow: 0.9, dog: 0.7, cat: 0.6,
-    duck: 1.4, bird: 1.8, default: 2.5
+    duck: 1.4, bird: 1.8, default: 2.5,
+    leopard: 0.8, tiger: 0.65, elephant: 0.55, sheep: 1.1, squid: 2, jellyfish: 1.3, starfish: 3.5,
+    dolphin: 1.1, butterfly: 4, bat: 2.5, pigeon: 0.4, tortoise: 1.4, goose: 0.75, seal: 0.75,
+    otter: 1.5, octopus: 0.9, whale: 0.35, eagle: 0.55, snake: 1.2, shark: 1.4, hedgehog: 2.2,
+    fox: 0.7, rabbit: 1.6, chicken: 0.9, pig: 0.7, deer: 1.1
   };
 
   // Phát âm thanh tổng hợp theo key
