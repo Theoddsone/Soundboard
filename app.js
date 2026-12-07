@@ -1,6 +1,6 @@
 const DEV_PIN = '1234';
 const STORAGE_UNLOCKED_KEY = 'flashcard_unlocked_decks_v1';
-const STORAGE_LOCAL_DECKS_KEY = 'flashcard_local_decks_v1';
+const STORAGE_LOCAL_DECKS_KEY = 'flashcard_local_decks_v2';
 
 // Dữ liệu dự phòng nếu chạy tĩnh trên GitHub Pages (không qua máy chủ Node.js)
 const FALLBACK_DECKS = [
@@ -13,56 +13,45 @@ const FALLBACK_DECKS = [
     isDefault: true,
     cards: [
       { id: 'car', en: 'Car', vi: 'Ô tô', ipa: '/kɑːr/', soundText: 'Bíp bíp!', emoji: '🚗', image: '', audio: '' },
+      { id: 'taxi', en: 'Taxi', vi: 'Xe taxi', ipa: '/ˈtæksi/', soundText: 'Bíp bíp đón!', emoji: '🚕', image: '', audio: '' },
+      { id: 'race-car', en: 'Race car', vi: 'Xe đua', ipa: '/ˈreɪs kɑːr/', soundText: 'Vùuu siêu tốc!', emoji: '🏎️', image: '', audio: '' },
       { id: 'bus', en: 'Bus', vi: 'Xe buýt', ipa: '/bʌs/', soundText: 'Píp píp!', emoji: '🚌', image: '', audio: '' },
+      { id: 'motorbike', en: 'Motorbike', vi: 'Xe máy', ipa: '/ˈmoʊtərbaɪk/', soundText: 'Brừm brừm!', emoji: '🏍️', image: '', audio: '' },
+      { id: 'electric-scooter', en: 'Electric scooter', vi: 'Xe scooter điện', ipa: '/ɪˈlektrɪk ˈskuːtər/', soundText: 'Vù vù lướt!', emoji: '🛴', image: '', audio: '' },
+      { id: 'bicycle', en: 'Bicycle', vi: 'Xe đạp', ipa: '/ˈbaɪsɪkəl/', soundText: 'Kính coong!', emoji: '🚲', image: '', audio: '' },
+      { id: 'tricycle', en: 'Tricycle', vi: 'Xe ba bánh', ipa: '/ˈtraɪsɪkəl/', soundText: 'Píp píp vui!', emoji: '🛴', image: '', audio: '' },
+      { id: 'tram', en: 'Tram', vi: 'Xe điện mặt đất', ipa: '/træm/', soundText: 'Leng keng phố!', emoji: '🚊', image: '', audio: '' },
+      { id: 'cable-car', en: 'Cable car', vi: 'Xe cáp treo', ipa: '/ˈkeɪbəl kɑːr/', soundText: 'Vi vu cáp treo!', emoji: '🚡', image: '', audio: '' },
       { id: 'fire-truck', en: 'Fire truck', vi: 'Xe cứu hỏa', ipa: '/ˈfaɪər trʌk/', soundText: 'O e o e!', emoji: '🚒', image: '', audio: '' },
       { id: 'police-car', en: 'Police car', vi: 'Xe cảnh sát', ipa: '/pəˈliːs kɑːr/', soundText: 'Tít tít!', emoji: '🚓', image: '', audio: '' },
       { id: 'ambulance', en: 'Ambulance', vi: 'Xe cứu thương', ipa: '/ˈæmbjələns/', soundText: 'Weee ooo!', emoji: '🚑', image: '', audio: '' },
-      { id: 'airplane', en: 'Airplane', vi: 'Máy bay', ipa: '/ˈerpleɪn/', soundText: 'Vù vù!', emoji: '✈️', image: '', audio: '' },
-      { id: 'train', en: 'Train', vi: 'Tàu hỏa', ipa: '/treɪn/', soundText: 'Xình xịch!', emoji: '🚆', image: '', audio: '' },
-      { id: 'cruise-ship', en: 'Cruise ship', vi: 'Tàu du lịch', ipa: '/ˈkruːz ʃɪp/', soundText: 'Tu tu!', emoji: '🚢', image: '', audio: '' },
-      { id: 'helicopter', en: 'Helicopter', vi: 'Máy bay trực thăng', ipa: '/ˈhelɪˌkɑːptər/', soundText: 'Phạch phạch!', emoji: '🚁', image: '', audio: '' },
-      { id: 'submarine', en: 'Submarine', vi: 'Tàu ngầm', ipa: '/ˌsʌbməˈriːn/', soundText: 'Bong bóng!', emoji: '🚤', image: '', audio: '' },
-      { id: 'scooter', en: 'Scooter', vi: 'Xe tay ga', ipa: '/ˈskuːtər/', soundText: 'Vù êm ru!', emoji: '🛵', image: '', audio: '' },
-      { id: 'electric-bike', en: 'Electric bike', vi: 'Xe đạp điện', ipa: '/ɪˈlektrɪk baɪk/', soundText: 'Vi vu êm!', emoji: '🚲', image: '', audio: '' },
-      { id: 'tricycle', en: 'Tricycle', vi: 'Xe ba bánh', ipa: '/ˈtraɪsɪkəl/', soundText: 'Píp píp vui!', emoji: '🛴', image: '', audio: '' },
-      { id: 'van', en: 'Van', vi: 'Xe tải nhỏ / xe van', ipa: '/væn/', soundText: 'Bíp bíp đi!', emoji: '🚐', image: '', audio: '' },
-      { id: 'taxi', en: 'Taxi', vi: 'Xe taxi', ipa: '/ˈtæksi/', soundText: 'Bíp bíp đón!', emoji: '🚕', image: '', audio: '' },
-      { id: 'pickup-truck', en: 'Pickup truck', vi: 'Xe bán tải', ipa: '/ˈpɪkʌp trʌk/', soundText: 'Brừm khỏe ghê!', emoji: '🛻', image: '', audio: '' },
-      { id: 'suv', en: 'SUV', vi: 'Xe SUV', ipa: '/ˌes juː ˈviː/', soundText: 'Bon bon chạy!', emoji: '🚙', image: '', audio: '' },
-      { id: 'sports-car', en: 'Sports car', vi: 'Xe thể thao', ipa: '/ˈspɔːrts kɑːr/', soundText: 'Vừm vừm nhanh!', emoji: '🏎️', image: '', audio: '' },
-      { id: 'race-car', en: 'Race car', vi: 'Xe đua', ipa: '/ˈreɪs kɑːr/', soundText: 'Vùuu siêu tốc!', emoji: '🏎️', image: '', audio: '' },
-      { id: 'coach', en: 'Coach', vi: 'Xe khách đường dài', ipa: '/koʊtʃ/', soundText: 'Píp píp xa!', emoji: '🚍', image: '', audio: '' },
-      { id: 'double-decker-bus', en: 'Double-decker bus', vi: 'Xe buýt hai tầng', ipa: '/ˌdʌbəl ˈdekər bʌs/', soundText: 'Píp píp cao!', emoji: '🚌', image: '', audio: '' },
-      { id: 'school-bus', en: 'School bus', vi: 'Xe buýt trường học', ipa: '/ˈskuːl bʌs/', soundText: 'Bíp bíp tới lớp!', emoji: '🚌', image: '', audio: '' },
-      { id: 'cable-car', en: 'Cable car', vi: 'Xe cáp treo', ipa: '/ˈkeɪbəl kɑːr/', soundText: 'Leng keng bay!', emoji: '🚡', image: '', audio: '' },
-      { id: 'bulldozer', en: 'Bulldozer', vi: 'Máy ủi', ipa: '/ˈbʊldoʊzər/', soundText: 'Ầm ầm ủi!', emoji: '🚜', image: '', audio: '' },
-      { id: 'crane-truck', en: 'Crane truck', vi: 'Xe cần cẩu', ipa: '/ˈkreɪn trʌk/', soundText: 'Keng keng cẩu!', emoji: '🏗️', image: '', audio: '' },
-      { id: 'dump-truck', en: 'Dump truck', vi: 'Xe ben', ipa: '/ˈdʌmp trʌk/', soundText: 'Tít tít đổ!', emoji: '🚚', image: '', audio: '' },
-      { id: 'road-roller', en: 'Road roller', vi: 'Xe lu', ipa: '/ˈroʊd ˌroʊlər/', soundText: 'Ình ịch lăn!', emoji: '🚜', image: '', audio: '' },
-      { id: 'police-motorcycle', en: 'Police motorcycle', vi: 'Xe mô tô cảnh sát', ipa: '/pəˈliːs ˈmoʊtərˌsaɪkəl/', soundText: 'Brừm hú o e!', emoji: '🏍️', image: '', audio: '' },
-      { id: 'tow-truck', en: 'Tow truck', vi: 'Xe cứu hộ kéo xe', ipa: '/ˈtoʊ trʌk/', soundText: 'Tít tít kéo!', emoji: '🚚', image: '', audio: '' },
       { id: 'truck', en: 'Truck', vi: 'Xe tải', ipa: '/trʌk/', soundText: 'Bòoo chở hàng!', emoji: '🚚', image: '', audio: '' },
-      { id: 'garbage-truck', en: 'Garbage truck', vi: 'Xe chở rác', ipa: '/ˈɡɑːrbɪdʒ trʌk/', soundText: 'Tít tít gom rác!', emoji: '🚛', image: '', audio: '' },
-      { id: 'container-truck', en: 'Container truck', vi: 'Xe chở container', ipa: '/kənˈteɪnər trʌk/', soundText: 'Bòoo siêu to!', emoji: '🚛', image: '', audio: '' },
+      { id: 'garbage-truck', en: 'Garbage truck', vi: 'Xe chở rác', ipa: '/ˈɡɑːrbɪdʒ trʌk/', soundText: 'Rầm rầm ép rác!', emoji: '🚛', image: '', audio: '' },
+      { id: 'street-sweeper', en: 'Street sweeper', vi: 'Xe quét đường', ipa: '/ˈstriːt ˌswiːpər/', soundText: 'Xoẹt xoẹt sạch phố!', emoji: '🚛', image: '', audio: '' },
+      { id: 'monster-truck', en: 'Monster truck', vi: 'Xe tải bánh khổng lồ', ipa: '/ˈmɑːnstər trʌk/', soundText: 'Gầm rú khổng lồ!', emoji: '🛻', image: '', audio: '' },
+      { id: 'excavator', en: 'Excavator', vi: 'Máy xúc', ipa: '/ˈekskəveɪtər/', soundText: 'Rầm rầm!', emoji: '🚜', image: '', audio: '' },
+      { id: 'bulldozer', en: 'Bulldozer', vi: 'Máy ủi', ipa: '/ˈbʊldoʊzər/', soundText: 'Ầm ầm ủi!', emoji: '🚜', image: '', audio: '' },
+      { id: 'dump-truck', en: 'Dump truck', vi: 'Xe ben', ipa: '/ˈdʌmp trʌk/', soundText: 'Tít tít đổ!', emoji: '🚚', image: '', audio: '' },
+      { id: 'cement-mixer', en: 'Cement mixer', vi: 'Xe trộn bê tông', ipa: '/sɪˈment ˈmɪksər/', soundText: 'Xoay xoay!', emoji: '🚛', image: '', audio: '' },
+      { id: 'crane', en: 'Crane', vi: 'Cần cẩu', ipa: '/kreɪn/', soundText: 'Keng keng nâng!', emoji: '🏗️', image: '', audio: '' },
+      { id: 'road-roller', en: 'Road roller', vi: 'Xe lu', ipa: '/ˈroʊd ˌroʊlər/', soundText: 'Ình ịch lăn!', emoji: '🚜', image: '', audio: '' },
       { id: 'tractor', en: 'Tractor', vi: 'Máy kéo', ipa: '/ˈtræktər/', soundText: 'Pành pạch kéo!', emoji: '🚜', image: '', audio: '' },
-      { id: 'jeep', en: 'Jeep', vi: 'Xe jeep', ipa: '/dʒiːp/', soundText: 'Gừm gừm leo!', emoji: '🚙', image: '', audio: '' },
+      { id: 'train', en: 'Train', vi: 'Tàu hỏa', ipa: '/treɪn/', soundText: 'Xình xịch!', emoji: '🚆', image: '', audio: '' },
       { id: 'high-speed-train', en: 'High-speed train', vi: 'Tàu cao tốc', ipa: '/ˌhaɪ ˈspiːd treɪn/', soundText: 'Vút nhanh ghê!', emoji: '🚄', image: '', audio: '' },
       { id: 'subway', en: 'Subway', vi: 'Tàu điện ngầm', ipa: '/ˈsʌbweɪ/', soundText: 'Đinh đong chạy!', emoji: '🚇', image: '', audio: '' },
-      { id: 'boat', en: 'Boat', vi: 'Thuyền', ipa: '/boʊt/', soundText: 'Rào rào sóng!', emoji: '🛶', image: '', audio: '' },
-      { id: 'ship', en: 'Ship', vi: 'Tàu thủy', ipa: '/ʃɪp/', soundText: 'Tuuu vượt sóng!', emoji: '🛳️', image: '', audio: '' },
+      { id: 'cruise-ship', en: 'Cruise ship', vi: 'Tàu du lịch', ipa: '/ˈkruːz ʃɪp/', soundText: 'Tu tu!', emoji: '🚢', image: '', audio: '' },
+      { id: 'ferry', en: 'Ferry', vi: 'Phà', ipa: '/ˈferi/', soundText: 'Tuuu qua sông!', emoji: '⛴️', image: '', audio: '' },
       { id: 'sailboat', en: 'Sailboat', vi: 'Thuyền buồm', ipa: '/ˈseɪlboʊt/', soundText: 'Vi vu gió!', emoji: '⛵', image: '', audio: '' },
       { id: 'speedboat', en: 'Speedboat', vi: 'Tàu cao tốc nhỏ', ipa: '/ˈspiːdboʊt/', soundText: 'Ào ào lướt!', emoji: '🚤', image: '', audio: '' },
       { id: 'rowboat', en: 'Rowboat', vi: 'Thuyền chèo tay', ipa: '/ˈroʊboʊt/', soundText: 'Õm rào chèo!', emoji: '🚣', image: '', audio: '' },
-      { id: 'yacht', en: 'Yacht', vi: 'Du thuyền', ipa: '/jɑːt/', soundText: 'Rì rào biển!', emoji: '🛥️', image: '', audio: '' },
-      { id: 'fishing-boat', en: 'Fishing boat', vi: 'Thuyền đánh cá', ipa: '/ˈfɪʃɪŋ boʊt/', soundText: 'Tành tạch ra khơi!', emoji: '⛴️', image: '', audio: '' },
-      { id: 'ferry', en: 'Ferry', vi: 'Phà', ipa: '/ˈferi/', soundText: 'Tuuu qua sông!', emoji: '⛴️', image: '', audio: '' },
+      { id: 'submarine', en: 'Submarine', vi: 'Tàu ngầm', ipa: '/ˌsʌbməˈriːn/', soundText: 'Bong bóng!', emoji: '🚤', image: '', audio: '' },
+      { id: 'airplane', en: 'Airplane', vi: 'Máy bay', ipa: '/ˈerpleɪn/', soundText: 'Vù vù!', emoji: '✈️', image: '', audio: '' },
+      { id: 'helicopter', en: 'Helicopter', vi: 'Máy bay trực thăng', ipa: '/ˈhelɪˌkɑːptər/', soundText: 'Phạch phạch!', emoji: '🚁', image: '', audio: '' },
       { id: 'fighter-jet', en: 'Fighter jet', vi: 'Máy bay chiến đấu', ipa: '/ˈfaɪtər dʒet/', soundText: 'Ầm vút bay!', emoji: '✈️', image: '', audio: '' },
       { id: 'hot-air-balloon', en: 'Hot-air balloon', vi: 'Khinh khí cầu', ipa: '/ˌhɑːt ˈer bəˌluːn/', soundText: 'Phùuu bay lên!', emoji: '🎈', image: '', audio: '' },
       { id: 'drone', en: 'Drone', vi: 'Máy bay không người lái', ipa: '/droʊn/', soundText: 'Vo ve bay!', emoji: '🛸', image: '', audio: '' },
       { id: 'rocket', en: 'Rocket', vi: 'Tên lửa', ipa: '/ˈrɑːkɪt/', soundText: 'Ùm vút lên trời!', emoji: '🚀', image: '', audio: '' },
-      { id: 'spaceship', en: 'Spaceship', vi: 'Phi thuyền', ipa: '/ˈspeɪsʃɪp/', soundText: 'Chíu chíu bay!', emoji: '🛸', image: '', audio: '' },
-      { id: 'wheelchair', en: 'Wheelchair', vi: 'Xe lăn', ipa: '/ˈwiːltʃer/', soundText: 'Lăn êm êm!', emoji: '🦽', image: '', audio: '' },
-      { id: 'electric-scooter', en: 'Electric scooter', vi: 'Xe scooter điện', ipa: '/ɪˈlektrɪk ˈskuːtər/', soundText: 'Vù vù lướt!', emoji: '🛴', image: '', audio: '' }
+      { id: 'spaceship', en: 'Spaceship', vi: 'Phi thuyền', ipa: '/ˈspeɪsʃɪp/', soundText: 'Chíu chíu bay!', emoji: '🛸', image: '', audio: '' }
     ]
   },
   {
@@ -80,7 +69,6 @@ const FALLBACK_DECKS = [
       { id: 'owl', en: 'Owl', vi: 'Chim cú', ipa: '/aʊl/', soundText: 'Hù hù!', emoji: '🦉', image: '', audio: '' },
       { id: 'parrot', en: 'Parrot', vi: 'Con vẹt', ipa: '/ˈpærət/', soundText: 'Chíp chíp!', emoji: '🦜', image: '', audio: '' },
       { id: 'monkey', en: 'Monkey', vi: 'Con khỉ', ipa: '/ˈmʌŋki/', soundText: 'Khẹc khẹc!', emoji: '🐒', image: '', audio: '' },
-      { id: 'cheetah', en: 'Cheetah', vi: 'Báo săn', ipa: '/ˈtʃiːtə/', soundText: 'Gừ gừ!', emoji: '🐆', image: '', audio: '' },
       { id: 'penguin', en: 'Penguin', vi: 'Chim cánh cụt', ipa: '/ˈpeŋɡwɪn/', soundText: 'Quạc quạc!', emoji: '🐧', image: '', audio: '' },
       { id: 'sea-turtle', en: 'Sea turtle', vi: 'Rùa biển', ipa: '/ˈsiː ˌtɜːrtl/', soundText: 'Bơi bơi!', emoji: '🐢', image: '', audio: '' },
       { id: 'crocodile', en: 'Crocodile', vi: 'Cá sấu', ipa: '/ˈkrɒkədaɪl/', soundText: 'Đớp đớp!', emoji: '🐊', image: '', audio: '' },
@@ -123,111 +111,7 @@ const FALLBACK_DECKS = [
     icon: '🚜',
     color: '#ea580c',
     isDefault: true,
-    cards: [
-      { id: 'bicycle', en: 'Bicycle', vi: 'Xe đạp', ipa: '/ˈbaɪsɪkəl/', soundText: 'Kính coong!', emoji: '🚲', image: '', audio: '' },
-      { id: 'motorbike', en: 'Motorbike', vi: 'Xe máy', ipa: '/ˈmoʊtərbaɪk/', soundText: 'Brừm brừm!', emoji: '🏍️', image: '', audio: '' },
-      { id: 'excavator', en: 'Excavator', vi: 'Máy xúc', ipa: '/ˈekskəveɪtər/', soundText: 'Rầm rầm!', emoji: '🚜', image: '', audio: '' },
-      { id: 'cement-mixer', en: 'Cement mixer', vi: 'Xe trộn bê tông', ipa: '/sɪˈment ˈmɪksər/', soundText: 'Xoay xoay!', emoji: '🚛', image: '', audio: '' },
-      { id: 'minibus', en: 'Minibus', vi: 'Xe buýt nhỏ', ipa: '/ˈmɪnɪˌbʌs/', soundText: 'Píp píp nhỏ!', emoji: '🚐', image: '', audio: '' },
-      { id: 'minivan', en: 'Minivan', vi: 'Xe đa dụng cỡ nhỏ', ipa: '/ˈmɪnɪˌvæn/', soundText: 'Bon bon êm!', emoji: '🚐', image: '', audio: '' },
-      { id: 'limousine', en: 'Limousine', vi: 'Xe limousine', ipa: '/ˌlɪməˈziːn/', soundText: 'Êm ru sang!', emoji: '🚘', image: '', audio: '' },
-      { id: 'convertible', en: 'Convertible', vi: 'Xe mui trần', ipa: '/kənˈvɝːtəbəl/', soundText: 'Vừm đón gió!', emoji: '🚗', image: '', audio: '' },
-      { id: 'go-kart', en: 'Go-kart', vi: 'Xe đua mini', ipa: '/ˈɡoʊ kɑːrt/', soundText: 'Én én đua!', emoji: '🏎️', image: '', audio: '' },
-      { id: 'shuttle-bus', en: 'Shuttle bus', vi: 'Xe buýt đưa đón', ipa: '/ˈʃʌtəl bʌs/', soundText: 'Píp píp đón!', emoji: '🚌', image: '', audio: '' },
-      { id: 'trolleybus', en: 'Trolleybus', vi: 'Xe buýt điện chạy dây', ipa: '/ˈtrɑːlibʌs/', soundText: 'Leng keng điện!', emoji: '🚎', image: '', audio: '' },
-      { id: 'tram', en: 'Tram', vi: 'Xe điện mặt đất', ipa: '/træm/', soundText: 'Leng keng phố!', emoji: '🚊', image: '', audio: '' },
-      { id: 'monorail', en: 'Monorail', vi: 'Tàu một ray', ipa: '/ˈmɑːnəreɪl/', soundText: 'Vút một ray!', emoji: '🚝', image: '', audio: '' },
-      { id: 'rickshaw', en: 'Rickshaw', vi: 'Xe kéo', ipa: '/ˈrɪkʃɔː/', soundText: 'Lộc cộc kéo!', emoji: '🛺', image: '', audio: '' },
-      { id: 'tuk-tuk', en: 'Tuk-tuk', vi: 'Xe tuk-tuk', ipa: '/ˈtʊk tʊk/', soundText: 'Tạch tạch vui!', emoji: '🛺', image: '', audio: '' },
-      { id: 'pedicab', en: 'Pedicab', vi: 'Xe xích lô', ipa: '/ˈpedɪkæb/', soundText: 'Kính coong dạo!', emoji: '🚲', image: '', audio: '' },
-      { id: 'crane', en: 'Crane', vi: 'Cần cẩu', ipa: '/kreɪn/', soundText: 'Keng keng nâng!', emoji: '🏗️', image: '', audio: '' },
-      { id: 'forklift', en: 'Forklift', vi: 'Xe nâng', ipa: '/ˈfɔːrklɪft/', soundText: 'Tít tít nâng!', emoji: '🚜', image: '', audio: '' },
-      { id: 'backhoe-loader', en: 'Backhoe loader', vi: 'Máy xúc đào liên hợp', ipa: '/ˈbækhoʊ ˌloʊdər/', soundText: 'Rầm rầm đào!', emoji: '🚜', image: '', audio: '' },
-      { id: 'grader', en: 'Grader', vi: 'Máy san gạt', ipa: '/ˈɡreɪdər/', soundText: 'Rè rè san!', emoji: '🚜', image: '', audio: '' },
-      { id: 'wheel-loader', en: 'Wheel loader', vi: 'Máy xúc lật', ipa: '/ˈwiːl ˌloʊdər/', soundText: 'Ầm ầm xúc!', emoji: '🚜', image: '', audio: '' },
-      { id: 'paver', en: 'Paver', vi: 'Máy rải nhựa đường', ipa: '/ˈpeɪvər/', soundText: 'Rì rì rải!', emoji: '🚜', image: '', audio: '' },
-      { id: 'rescue-vehicle', en: 'Rescue vehicle', vi: 'Xe cứu hộ', ipa: '/ˈreskjuː ˌviːɪkəl/', soundText: 'Hú o e cứu!', emoji: '🚑', image: '', audio: '' },
-      { id: 'fire-ladder-truck', en: 'Fire ladder truck', vi: 'Xe thang chữa cháy', ipa: '/ˈfaɪər ˈlædər trʌk/', soundText: 'O e vươn thang!', emoji: '🚒', image: '', audio: '' },
-      { id: 'coast-guard-vehicle', en: 'Coast guard vehicle', vi: 'Xe tuần tra bảo vệ bờ biển', ipa: '/ˈkoʊst ɡɑːrd ˌviːɪkəl/', soundText: 'Tít tít tuần tra!', emoji: '🚓', image: '', audio: '' },
-      { id: 'delivery-truck', en: 'Delivery truck', vi: 'Xe tải giao hàng', ipa: '/dɪˈlɪvəri trʌk/', soundText: 'Bíp bíp giao quà!', emoji: '🚚', image: '', audio: '' },
-      { id: 'delivery-van', en: 'Delivery van', vi: 'Xe van giao hàng', ipa: '/dɪˈlɪvəri væn/', soundText: 'Bíp bíp tới nhà!', emoji: '🚐', image: '', audio: '' },
-      { id: 'semi-truck', en: 'Semi-truck', vi: 'Xe đầu kéo', ipa: '/ˈsemi trʌk/', soundText: 'Bòoo mạnh mẽ!', emoji: '🚛', image: '', audio: '' },
-      { id: 'tractor-trailer', en: 'Tractor-trailer', vi: 'Xe đầu kéo kéo rơ-moóc', ipa: '/ˈtræktər ˌtreɪlər/', soundText: 'Bòoo kéo dài!', emoji: '🚛', image: '', audio: '' },
-      { id: 'recycling-truck', en: 'Recycling truck', vi: 'Xe thu gom tái chế', ipa: '/riːˈsaɪklɪŋ trʌk/', soundText: 'Lạch cạch tái chế!', emoji: '🚛', image: '', audio: '' },
-      { id: 'tanker-truck', en: 'Tanker truck', vi: 'Xe bồn', ipa: '/ˈtæŋkər trʌk/', soundText: 'Bòoo chở nước!', emoji: '🚛', image: '', audio: '' },
-      { id: 'fuel-truck', en: 'Fuel truck', vi: 'Xe chở nhiên liệu', ipa: '/ˈfjuːəl trʌk/', soundText: 'Bòoo chở xăng!', emoji: '🚛', image: '', audio: '' },
-      { id: 'refrigerated-truck', en: 'Refrigerated truck', vi: 'Xe tải đông lạnh', ipa: '/rɪˈfrɪdʒəreɪtɪd trʌk/', soundText: 'Vù vù mát lạnh!', emoji: '🚚', image: '', audio: '' },
-      { id: 'logging-truck', en: 'Logging truck', vi: 'Xe chở gỗ', ipa: '/ˈlɔːɡɪŋ trʌk/', soundText: 'Ầm ầm chở gỗ!', emoji: '🚛', image: '', audio: '' },
-      { id: 'flatbed-truck', en: 'Flatbed truck', vi: 'Xe tải sàn phẳng', ipa: '/ˈflætbed trʌk/', soundText: 'Brừm chở nặng!', emoji: '🚚', image: '', audio: '' },
-      { id: 'car-transporter', en: 'Car transporter', vi: 'Xe chuyên chở ô tô', ipa: '/ˈkɑːr trænˌspɔːrtər/', soundText: 'Bòoo chở ô tô!', emoji: '🚛', image: '', audio: '' },
-      { id: 'combine-harvester', en: 'Combine harvester', vi: 'Máy gặt đập liên hợp', ipa: '/ˈkɑːmbaɪn ˈhɑːrvɪstər/', soundText: 'Rào rào gặt lúa!', emoji: '🚜', image: '', audio: '' },
-      { id: 'harvester', en: 'Harvester', vi: 'Máy thu hoạch', ipa: '/ˈhɑːrvɪstər/', soundText: 'Pành pạch gặt!', emoji: '🚜', image: '', audio: '' },
-      { id: 'plow', en: 'Plow', vi: 'Máy cày', ipa: '/plaʊ/', soundText: 'Phạch phạch cày!', emoji: '🚜', image: '', audio: '' },
-      { id: 'seeder', en: 'Seeder', vi: 'Máy gieo hạt', ipa: '/ˈsiːdər/', soundText: 'Tách tách gieo!', emoji: '🚜', image: '', audio: '' },
-      { id: 'sprayer', en: 'Sprayer', vi: 'Máy phun thuốc', ipa: '/ˈspreɪər/', soundText: 'Xịt xịt phun!', emoji: '🚜', image: '', audio: '' },
-      { id: 'hay-baler', en: 'Hay baler', vi: 'Máy cuộn rơm', ipa: '/ˈheɪ ˌbeɪlər/', soundText: 'Xoay xoay cuộn!', emoji: '🚜', image: '', audio: '' },
-      { id: 'mower', en: 'Mower', vi: 'Máy cắt cỏ', ipa: '/ˈmoʊər/', soundText: 'Rè rè cắt cỏ!', emoji: '🚜', image: '', audio: '' },
-      { id: 'farm-trailer', en: 'Farm trailer', vi: 'Rơ-moóc nông nghiệp', ipa: '/ˈfɑːrm ˌtreɪlər/', soundText: 'Lộc cộc kéo!', emoji: '🚜', image: '', audio: '' },
-      { id: 'atv', en: 'ATV', vi: 'Xe địa hình bốn bánh', ipa: '/ˌeɪ tiː ˈviː/', soundText: 'Brừm vượt đồi!', emoji: '🏍️', image: '', audio: '' },
-      { id: 'utv', en: 'UTV', vi: 'Xe đa dụng địa hình', ipa: '/ˌjuː tiː ˈviː/', soundText: 'Gừm gừm băng rừng!', emoji: '🚙', image: '', audio: '' },
-      { id: 'dune-buggy', en: 'Dune buggy', vi: 'Xe địa hình chạy trên cát', ipa: '/ˈduːn ˌbʌɡi/', soundText: 'Vù vù lướt cát!', emoji: '🚙', image: '', audio: '' },
-      { id: 'dirt-bike', en: 'Dirt bike', vi: 'Xe mô tô địa hình', ipa: '/ˈdɝːt baɪk/', soundText: 'Én én vượt dốc!', emoji: '🏍️', image: '', audio: '' },
-      { id: 'snowmobile', en: 'Snowmobile', vi: 'Xe trượt tuyết có động cơ', ipa: '/ˈsnoʊməˌbiːl/', soundText: 'Vù vù lướt tuyết!', emoji: '🛷', image: '', audio: '' },
-      { id: 'buggy', en: 'Buggy', vi: 'Xe địa hình nhỏ', ipa: '/ˈbʌɡi/', soundText: 'Brừm brừm nhỏ!', emoji: '🚙', image: '', audio: '' },
-      { id: 'monster-truck', en: 'Monster truck', vi: 'Xe tải bánh khổng lồ', ipa: '/ˈmɑːnstər trʌk/', soundText: 'Gầm rú khổng lồ!', emoji: '🛻', image: '', audio: '' },
-      { id: 'passenger-train', en: 'Passenger train', vi: 'Tàu chở khách', ipa: '/ˈpæsɪndʒər treɪn/', soundText: 'Xình xịch đón khách!', emoji: '🚆', image: '', audio: '' },
-      { id: 'freight-train', en: 'Freight train', vi: 'Tàu chở hàng', ipa: '/ˈfreɪt treɪn/', soundText: 'Xình xịch chở hàng!', emoji: '🚂', image: '', audio: '' },
-      { id: 'steam-train', en: 'Steam train', vi: 'Tàu hơi nước', ipa: '/ˈstiːm treɪn/', soundText: 'Tu tu xình xịch!', emoji: '🚂', image: '', audio: '' },
-      { id: 'electric-train', en: 'Electric train', vi: 'Tàu điện', ipa: '/ɪˈlektrɪk treɪn/', soundText: 'Vút êm tàu điện!', emoji: '🚆', image: '', audio: '' },
-      { id: 'diesel-train', en: 'Diesel train', vi: 'Tàu chạy bằng dầu diesel', ipa: '/ˈdiːzəl treɪn/', soundText: 'Ầm ầm xe lửa!', emoji: '🚂', image: '', audio: '' },
-      { id: 'locomotive', en: 'Locomotive', vi: 'Đầu máy xe lửa', ipa: '/ˌloʊkəˈmoʊtɪv/', soundText: 'Tu tu kéo tàu!', emoji: '🚂', image: '', audio: '' },
-      { id: 'metro', en: 'Metro', vi: 'Tàu điện đô thị', ipa: '/ˈmetroʊ/', soundText: 'Đinh đong phố thị!', emoji: '🚇', image: '', audio: '' },
-      { id: 'light-rail', en: 'Light rail', vi: 'Tàu điện nhẹ', ipa: '/ˈlaɪt reɪl/', soundText: 'Leng keng lướt!', emoji: '🚈', image: '', audio: '' },
-      { id: 'cable-railway', en: 'Cable railway', vi: 'Đường sắt kéo cáp', ipa: '/ˈkeɪbəl ˈreɪlweɪ/', soundText: 'Rì rì leo núi!', emoji: '🚟', image: '', audio: '' },
-      { id: 'motorboat', en: 'Motorboat', vi: 'Thuyền máy', ipa: '/ˈmoʊtərboʊt/', soundText: 'Phành phạch sóng!', emoji: '🛥️', image: '', audio: '' },
-      { id: 'canoe', en: 'Canoe', vi: 'Xuồng độc mộc', ipa: '/kəˈnuː/', soundText: 'Khua nước êm!', emoji: '🛶', image: '', audio: '' },
-      { id: 'kayak', en: 'Kayak', vi: 'Thuyền kayak', ipa: '/ˈkaɪæk/', soundText: 'Chèo nhanh nào!', emoji: '🛶', image: '', audio: '' },
-      { id: 'raft', en: 'Raft', vi: 'Bè', ipa: '/ræft/', soundText: 'Bập bềnh trôi!', emoji: '🛶', image: '', audio: '' },
-      { id: 'cargo-ship', en: 'Cargo ship', vi: 'Tàu chở hàng', ipa: '/ˈkɑːrɡoʊ ʃɪp/', soundText: 'Tuuu ra khơi!', emoji: '🚢', image: '', audio: '' },
-      { id: 'container-ship', en: 'Container ship', vi: 'Tàu chở container', ipa: '/kənˈteɪnər ʃɪp/', soundText: 'Tuuu khổng lồ!', emoji: '🚢', image: '', audio: '' },
-      { id: 'tugboat', en: 'Tugboat', vi: 'Tàu kéo', ipa: '/ˈtʌɡboʊt/', soundText: 'Tu tu kéo tàu!', emoji: '⛴️', image: '', audio: '' },
-      { id: 'houseboat', en: 'Houseboat', vi: 'Nhà thuyền', ipa: '/ˈhaʊsboʊt/', soundText: 'Đung đưa sóng!', emoji: '🛥️', image: '', audio: '' },
-      { id: 'lifeboat', en: 'Lifeboat', vi: 'Thuyền cứu sinh', ipa: '/ˈlaɪfboʊt/', soundText: 'Ào ào cứu hộ!', emoji: '🚤', image: '', audio: '' },
-      { id: 'gondola', en: 'Gondola', vi: 'Thuyền gondola', ipa: '/ˈɡɑːndələ/', soundText: 'Róc rách chèo!', emoji: '🛶', image: '', audio: '' },
-      { id: 'jet-ski', en: 'Jet ski', vi: 'Mô tô nước', ipa: '/ˈdʒet skiː/', soundText: 'Vù vù rẽ sóng!', emoji: '🚤', image: '', audio: '' },
-      { id: 'hovercraft', en: 'Hovercraft', vi: 'Tàu đệm khí', ipa: '/ˈhʌvərkræft/', soundText: 'Phù phù lướt nước!', emoji: '🚤', image: '', audio: '' },
-      { id: 'research-vessel', en: 'Research vessel', vi: 'Tàu nghiên cứu', ipa: '/rɪˈsɝːtʃ ˌvesəl/', soundText: 'Píng píng dò biển!', emoji: '🚢', image: '', audio: '' },
-      { id: 'icebreaker', en: 'Icebreaker', vi: 'Tàu phá băng', ipa: '/ˈaɪsˌbreɪkər/', soundText: 'Rắc rắc phá băng!', emoji: '🚢', image: '', audio: '' },
-      { id: 'hospital-ship', en: 'Hospital ship', vi: 'Tàu bệnh viện', ipa: '/ˈhɑːspɪtəl ʃɪp/', soundText: 'Tuuu cứu chữa!', emoji: '🛳️', image: '', audio: '' },
-      { id: 'patrol-boat', en: 'Patrol boat', vi: 'Tàu tuần tra', ipa: '/pəˈtroʊl boʊt/', soundText: 'Hú còi rẽ sóng!', emoji: '🚤', image: '', audio: '' },
-      { id: 'rescue-boat', en: 'Rescue boat', vi: 'Thuyền cứu hộ', ipa: '/ˈreskjuː boʊt/', soundText: 'Vù vù cứu nạn!', emoji: '🚤', image: '', audio: '' },
-      { id: 'barge', en: 'Barge', vi: 'Sà lan', ipa: '/bɑːrdʒ/', soundText: 'Xình xịch trên sông!', emoji: '⛴️', image: '', audio: '' },
-      { id: 'amphibious-vehicle', en: 'Amphibious vehicle', vi: 'Xe lội nước', ipa: '/æmˈfɪbiəs ˈviːɪkəl/', soundText: 'Brừm ào xuống nước!', emoji: '🚙', image: '', audio: '' },
-      { id: 'passenger-plane', en: 'Passenger plane', vi: 'Máy bay chở khách', ipa: '/ˈpæsɪndʒər pleɪn/', soundText: 'Vùuu cất cánh!', emoji: '🛫', image: '', audio: '' },
-      { id: 'cargo-plane', en: 'Cargo plane', vi: 'Máy bay chở hàng', ipa: '/ˈkɑːrɡoʊ pleɪn/', soundText: 'Ùm ùm bay cao!', emoji: '✈️', image: '', audio: '' },
-      { id: 'private-jet', en: 'Private jet', vi: 'Máy bay phản lực tư nhân', ipa: '/ˈpraɪvət dʒet/', soundText: 'Vút êm mây!', emoji: '🛩️', image: '', audio: '' },
-      { id: 'seaplane', en: 'Seaplane', vi: 'Thủy phi cơ', ipa: '/ˈsiːpleɪn/', soundText: 'Ào ào đáp nước!', emoji: '🛩️', image: '', audio: '' },
-      { id: 'glider', en: 'Glider', vi: 'Tàu lượn', ipa: '/ˈɡlaɪdər/', soundText: 'Vi vu lượn gió!', emoji: '🛩️', image: '', audio: '' },
-      { id: 'airship', en: 'Airship', vi: 'Khí cầu điều khiển', ipa: '/ˈerʃɪp/', soundText: 'Phù phù trôi êm!', emoji: '🎈', image: '', audio: '' },
-      { id: 'blimp', en: 'Blimp', vi: 'Khinh khí cầu có động cơ', ipa: '/blɪmp/', soundText: 'Rì rì trên mây!', emoji: '🎈', image: '', audio: '' },
-      { id: 'gyrocopter', en: 'Gyrocopter', vi: 'Máy bay cánh quạt tự quay', ipa: '/ˈdʒaɪrəˌkɑːptər/', soundText: 'Phạch phạch bay!', emoji: '🚁', image: '', audio: '' },
-      { id: 'ultralight-aircraft', en: 'Ultralight aircraft', vi: 'Máy bay siêu nhẹ', ipa: '/ˌʌltrəˈlaɪt ˈerkræft/', soundText: 'È è lướt mây!', emoji: '🛩️', image: '', audio: '' },
-      { id: 'spacecraft', en: 'Spacecraft', vi: 'Tàu vũ trụ', ipa: '/ˈspeɪskræft/', soundText: 'Vút vào ngân hà!', emoji: '🚀', image: '', audio: '' },
-      { id: 'space-shuttle', en: 'Space shuttle', vi: 'Tàu con thoi', ipa: '/ˈspeɪs ˌʃʌtəl/', soundText: 'Ùm ùm phóng lên!', emoji: '🚀', image: '', audio: '' },
-      { id: 'space-capsule', en: 'Space capsule', vi: 'Khoang tàu vũ trụ', ipa: '/ˈspeɪs ˌkæpsəl/', soundText: 'Bíp bíp hạ cánh!', emoji: '🛸', image: '', audio: '' },
-      { id: 'space-station', en: 'Space station', vi: 'Trạm vũ trụ', ipa: '/ˈspeɪs ˌsteɪʃən/', soundText: 'Tít tít quay quanh!', emoji: '🛰️', image: '', audio: '' },
-      { id: 'lunar-rover', en: 'Lunar rover', vi: 'Xe thám hiểm Mặt Trăng', ipa: '/ˈluːnər ˌroʊvər/', soundText: 'Rè rè Mặt Trăng!', emoji: '🛰️', image: '', audio: '' },
-      { id: 'mars-rover', en: 'Mars rover', vi: 'Xe thám hiểm Sao Hỏa', ipa: '/ˈmɑːrz ˌroʊvər/', soundText: 'Tít tít Sao Hỏa!', emoji: '🛰️', image: '', audio: '' },
-      { id: 'satellite', en: 'Satellite', vi: 'Vệ tinh', ipa: '/ˈsætəˌlaɪt/', soundText: 'Bíp bíp vũ trụ!', emoji: '🛰️', image: '', audio: '' },
-      { id: 'electric-wheelchair', en: 'Electric wheelchair', vi: 'Xe lăn điện', ipa: '/ɪˈlektrɪk ˈwiːltʃer/', soundText: 'Rì rì lăn êm!', emoji: '🦼', image: '', audio: '' },
-      { id: 'golf-cart', en: 'Golf cart', vi: 'Xe điện sân golf', ipa: '/ˈɡɑːlf kɑːrt/', soundText: 'Vi vu sân cỏ!', emoji: '🛺', image: '', audio: '' },
-      { id: 'segway', en: 'Segway', vi: 'Xe điện hai bánh tự cân bằng', ipa: '/ˈseɡweɪ/', soundText: 'Bíp bíp lướt êm!', emoji: '🛴', image: '', audio: '' },
-      { id: 'unicycle', en: 'Unicycle', vi: 'Xe đạp một bánh', ipa: '/ˈjuːnɪˌsaɪkəl/', soundText: 'Kính coong khéo léo!', emoji: '🚲', image: '', audio: '' },
-      { id: 'hoverboard', en: 'Hoverboard', vi: 'Ván điện tự cân bằng', ipa: '/ˈhʌvərbɔːrd/', soundText: 'Vi vu trượt êm!', emoji: '🛹', image: '', audio: '' },
-      { id: 'snowplow', en: 'Snowplow', vi: 'Xe ủi tuyết', ipa: '/ˈsnoʊplaʊ/', soundText: 'Ào ào dọn tuyết!', emoji: '🚜', image: '', audio: '' },
-      { id: 'street-sweeper', en: 'Street sweeper', vi: 'Xe quét đường', ipa: '/ˈstriːt ˌswiːpər/', soundText: 'Xoẹt xoẹt sạch phố!', emoji: '🚛', image: '', audio: '' },
-      { id: 'airport-tug', en: 'Airport tug', vi: 'Xe kéo hành lý sân bay', ipa: '/ˈerpɔːrt tʌɡ/', soundText: 'Bíp bíp kéo vali!', emoji: '🚜', image: '', audio: '' }
-    ]
+    cards: []
   }
 ];
 
@@ -904,6 +788,47 @@ const SoundFX = (() => {
         k.noiseNote(t + 0.08 + i * 0.45, 0.32, { type: 'bandpass', freq: 800, to: 2400, Q: 1.2, gain: 0.32, attack: 0.06, release: 0.16 });
       }
       k.noiseNote(t + 0.2, 2.5, { type: 'highpass', freq: 4200, Q: 0.7, gain: 0.08, attack: 0.3, release: 0.4 });
+    },
+
+    'cable-car'(k, t) {
+      // Cáp treo: chuông báo rời ga + ròng rọc lướt cáp trên cao + gió núi
+      bell(k, t + 0.08, 1318.5, 0.2, 0.8);
+      bell(k, t + 0.38, 1567.98, 0.22, 1.0);
+      const o = k.tone('sine', 165, t + 0.2, 2.6, { to: 205, gain: 0.16, attack: 0.35, release: 0.45 });
+      k.lfo('sine', 4.5, 4, t + 0.2, t + 2.8, o.frequency);
+      [0.95, 1.07, 2.05, 2.17].forEach((s) => {
+        k.noiseNote(t + s, 0.04, { type: 'bandpass', freq: 1800, Q: 3, gain: 0.22, perc: true });
+      });
+      k.noiseNote(t + 0.15, 2.7, { type: 'bandpass', freq: 650, to: 1100, Q: 0.9, gain: 0.2, attack: 0.5, release: 0.6 });
+    },
+
+    'garbage-truck'(k, t) {
+      // Xe chở rác: tiếng lật thùng kim loại + máy ép rác thủy lực + xì hơi
+      [0.08, 0.24, 0.42].forEach((s, i) => {
+        bell(k, t + s, 580 + i * 70, 0.18, 0.25);
+        k.noiseNote(t + s, 0.06, { type: 'bandpass', freq: 2000, Q: 2, gain: 0.3, perc: true });
+      });
+      const lp = k.filter('lowpass', 650, 1.4);
+      const g = k.gain(0, lp);
+      k.env(g.gain, t + 0.6, 1.75, 0.32, 0.15, 0.25);
+      const o = k.osc('sawtooth', 95, t + 0.6, t + 2.35, k.shaper(3, g));
+      k.ramp(o.frequency, t + 0.6, [[0, 95], [0.9, 175], [1.75, 85]]);
+      [1.05, 1.35, 1.68, 1.95].forEach((s) => {
+        k.noiseNote(t + s, 0.12, { type: 'bandpass', freq: rand(900, 1900), Q: 1.5, gain: 0.32, perc: true });
+      });
+      k.noiseNote(t + 2.38, 0.45, { type: 'highpass', freq: 3200, Q: 0.7, gain: 0.22, attack: 0.02, release: 0.3 });
+    },
+
+    'road-roller'(k, t) {
+      // Xe lu: nhịp trục sắt lăn chậm nặng nề "ình... ịch... ình... ịch..."
+      for (let i = 0; i < 8; i++) {
+        const s = 0.06 + i * 0.34;
+        const heavy = i % 2 === 0;
+        k.tone('sine', heavy ? 82 : 68, t + s, 0.22, { to: 34, gain: heavy ? 0.55 : 0.42, perc: true });
+        k.noiseNote(t + s, 0.14, { type: 'lowpass', freq: 380, Q: 1, gain: 0.32, perc: true });
+        if (!heavy) k.noiseNote(t + s + 0.08, 0.12, { type: 'highpass', freq: 2800, Q: 0.8, gain: 0.14, perc: true });
+      }
+      k.tone('sawtooth', 32, t, 2.85, { gain: 0.26, attack: 0.2, release: 0.35, dest: k.filter('lowpass', 180, 1) });
     },
 
     'police-motorcycle'(k, t) {
@@ -1623,15 +1548,15 @@ const SoundFX = (() => {
     unicycle: 'tricycle', pedicab: 'tricycle', rickshaw: 'tricycle', wheelchair: 'tricycle',
     van: 'taxi', minivan: 'taxi', suv: 'taxi', limousine: 'taxi', 'delivery-van': 'taxi',
     'double-decker-bus': 'school-bus', coach: 'school-bus', minibus: 'school-bus', 'shuttle-bus': 'school-bus',
-    trolleybus: 'tram', 'light-rail': 'tram', 'cable-car': 'tram', 'cable-railway': 'tram',
+    trolleybus: 'tram', 'light-rail': 'tram', 'cable-railway': 'cable-car',
     metro: 'subway', monorail: 'subway', 'electric-train': 'subway',
     locomotive: 'steam-train', 'freight-train': 'steam-train', 'passenger-train': 'steam-train', 'diesel-train': 'steam-train',
     'pickup-truck': 'truck', 'delivery-truck': 'truck', 'semi-truck': 'truck', 'tractor-trailer': 'truck',
     'container-truck': 'truck', 'tanker-truck': 'truck', 'fuel-truck': 'truck', 'refrigerated-truck': 'truck',
     'logging-truck': 'truck', 'flatbed-truck': 'truck', 'car-transporter': 'truck', 'airport-tug': 'truck',
-    'garbage-truck': 'dump-truck', 'recycling-truck': 'dump-truck', 'tow-truck': 'dump-truck',
+    'recycling-truck': 'garbage-truck', 'tow-truck': 'dump-truck',
     forklift: 'dump-truck', 'backhoe-loader': 'dump-truck', 'wheel-loader': 'dump-truck',
-    'road-roller': 'bulldozer', grader: 'bulldozer', paver: 'bulldozer', snowplow: 'bulldozer',
+    grader: 'bulldozer', paver: 'bulldozer', snowplow: 'bulldozer',
     'crane-truck': 'crane',
     'rescue-vehicle': 'police-motorcycle', 'fire-ladder-truck': 'fire-truck', 'coast-guard-vehicle': 'police-car',
     'combine-harvester': 'tractor', harvester: 'tractor', plow: 'tractor',
@@ -1668,11 +1593,11 @@ const SoundFX = (() => {
     ['cruise', 'cruise-ship'], ['ferry', 'ferry'], ['tugboat', 'ferry'], ['barge', 'ferry'], ['vessel', 'ferry'], ['ship', 'ferry'], ['boat', 'rowboat'],
     ['high speed train', 'high-speed-train'], ['bullet train', 'high-speed-train'],
     ['subway', 'subway'], ['metro', 'subway'], ['monorail', 'subway'], ['electric train', 'subway'],
-    ['tram', 'tram'], ['streetcar', 'tram'], ['trolleybus', 'tram'], ['light rail', 'tram'], ['cable', 'tram'],
+    ['tram', 'tram'], ['streetcar', 'tram'], ['trolleybus', 'tram'], ['light rail', 'tram'], ['cable', 'cable-car'],
     ['steam', 'steam-train'], ['locomotive', 'steam-train'], ['freight train', 'steam-train'], ['train', 'train'],
-    ['sweeper', 'street-sweeper'], ['mixer', 'cement-mixer'], ['crane', 'crane'],
-    ['excavator', 'excavator'], ['digger', 'excavator'], ['bulldozer', 'bulldozer'], ['roller', 'bulldozer'], ['grader', 'bulldozer'], ['paver', 'bulldozer'], ['snowplow', 'bulldozer'],
-    ['dump', 'dump-truck'], ['garbage', 'dump-truck'], ['recycling', 'dump-truck'], ['forklift', 'dump-truck'], ['tow', 'dump-truck'], ['loader', 'dump-truck'],
+    ['sweeper', 'street-sweeper'], ['mixer', 'cement-mixer'], ['crane', 'crane'], ['roller', 'road-roller'],
+    ['excavator', 'excavator'], ['digger', 'excavator'], ['bulldozer', 'bulldozer'], ['grader', 'bulldozer'], ['paver', 'bulldozer'], ['snowplow', 'bulldozer'],
+    ['garbage', 'garbage-truck'], ['recycling', 'garbage-truck'], ['dump', 'dump-truck'], ['forklift', 'dump-truck'], ['tow', 'dump-truck'], ['loader', 'dump-truck'],
     ['tractor', 'tractor'], ['harvester', 'tractor'], ['plow', 'tractor'], ['seeder', 'tractor'], ['baler', 'tractor'], ['mower', 'mower'], ['sprayer', 'mower'],
     ['monster', 'monster-truck'], ['jeep', 'monster-truck'], ['buggy', 'monster-truck'], ['atv', 'monster-truck'], ['utv', 'monster-truck'], ['quad', 'monster-truck'], ['snowmobile', 'monster-truck'], ['amphibious', 'monster-truck'],
     ['tuk', 'tuk-tuk'], ['scooter', 'scooter'], ['electric bike', 'scooter'], ['segway', 'scooter'], ['hoverboard', 'scooter'], ['golf cart', 'scooter'],
@@ -1778,7 +1703,7 @@ const SoundFX = (() => {
     bicycle: 1.6, motorbike: 0.7, excavator: 0.8, 'cement-mixer': 0.8,
     'race-car': 0.75, scooter: 1.1, tricycle: 1.35, taxi: 1.35, 'school-bus': 1.25,
     tram: 1.45, subway: 1.4, 'high-speed-train': 1.2, 'steam-train': 1.9,
-    truck: 1.0, 'dump-truck': 1.5, bulldozer: 0.85, crane: 2.0, 'street-sweeper': 1.5,
+    truck: 1.0, 'dump-truck': 1.5, 'garbage-truck': 1.0, bulldozer: 0.85, 'road-roller': 1.2, crane: 2.0, 'street-sweeper': 1.5, 'cable-car': 1.55,
     'police-motorcycle': 0.85, tractor: 2.8, mower: 1.0, 'monster-truck': 0.6, 'tuk-tuk': 2.1,
     sailboat: 2.8, rowboat: 2.8, speedboat: 0.9, ferry: 1.35, icebreaker: 1.0,
     'fighter-jet': 0.75, 'prop-plane': 1.75, glider: 2.4, 'hot-air-balloon': 2.15, drone: 1.7,
