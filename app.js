@@ -1937,6 +1937,343 @@ function openCardById(cardId) {
   return false;
 }
 
+// =====================================================================
+// BỘ HÌNH MINH HỌA SVG ĐẶC TRƯNG CHO TỪNG LOẠI XE & CON VẬT
+// Giúp các thẻ không bị trùng emoji (xe tải, xe ben, xe lu, máy xúc, máy ủi...)
+// Ưu tiên: card.image (ảnh upload) -> CARD_ART[card.id] -> card.emoji
+// =====================================================================
+const CARD_ART = (() => {
+  const svg = (body) =>
+    `<svg class="card-svg" viewBox="0 0 240 190" width="228" height="180" style="max-width:100%;height:auto;max-height:220px;display:block" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+
+  return {
+    // Xe tải thùng kín chở hàng
+    truck: svg(`
+      <ellipse cx="122" cy="164" rx="98" ry="7" fill="#e2e8f0"/>
+      <rect x="84" y="38" width="136" height="88" rx="10" fill="#0284c7"/>
+      <rect x="84" y="110" width="136" height="16" rx="4" fill="#0369a1"/>
+      <line x1="118" y1="48" x2="118" y2="104" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+      <line x1="152" y1="48" x2="152" y2="104" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+      <line x1="186" y1="48" x2="186" y2="104" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+      <rect x="84" y="100" width="136" height="7" fill="#fbbf24"/>
+      <path d="M22,126 L22,92 Q22,80 34,76 L46,56 Q51,48 60,48 L80,48 L80,126 Z" fill="#ef4444"/>
+      <path d="M36,78 L48,57 L72,57 L72,78 Z" fill="#bae6fd"/>
+      <rect x="18" y="104" width="8" height="10" rx="3" fill="#fde047"/>
+      <rect x="18" y="124" width="204" height="11" rx="5" fill="#334155"/>
+      <g fill="#1e293b"><circle cx="52" cy="140" r="21"/><circle cx="142" cy="140" r="21"/><circle cx="190" cy="140" r="21"/></g>
+      <g fill="#cbd5e1"><circle cx="52" cy="140" r="10"/><circle cx="142" cy="140" r="10"/><circle cx="190" cy="140" r="10"/></g>
+    `),
+
+    // Xe ben nghiêng thùng đổ đất đá
+    'dump-truck': svg(`
+      <ellipse cx="122" cy="164" rx="100" ry="7" fill="#e2e8f0"/>
+      <path d="M174,160 Q198,112 228,160 Z" fill="#92400e"/>
+      <circle cx="196" cy="148" r="5" fill="#78350f"/><circle cx="210" cy="152" r="4" fill="#b45309"/><circle cx="186" cy="154" r="4" fill="#b45309"/>
+      <line x1="98" y1="126" x2="122" y2="74" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+      <line x1="104" y1="113" x2="122" y2="74" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+      <g transform="rotate(22 178 122)">
+        <path d="M84,62 L192,62 L182,118 L92,118 Z" fill="#b45309"/>
+        <path d="M78,66 L198,66 L188,122 L88,122 Z" fill="#f59e0b" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="112" y1="72" x2="116" y2="116" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+        <line x1="142" y1="72" x2="142" y2="116" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+        <line x1="172" y1="72" x2="168" y2="116" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <path d="M20,126 L20,90 Q20,78 32,74 L44,54 Q49,48 58,48 L76,48 L76,126 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+      <path d="M34,76 L46,56 L68,56 L68,76 Z" fill="#bae6fd"/>
+      <rect x="52" y="40" width="12" height="8" rx="4" fill="#ea580c"/>
+      <rect x="18" y="124" width="174" height="12" rx="5" fill="#334155"/>
+      <g fill="#1e293b"><circle cx="48" cy="141" r="21"/><circle cx="130" cy="141" r="21"/><circle cx="172" cy="141" r="21"/></g>
+      <g fill="#fbbf24"><circle cx="48" cy="141" r="10"/><circle cx="130" cy="141" r="10"/><circle cx="172" cy="141" r="10"/></g>
+    `),
+
+    // Xe chở rác xanh lá có biểu tượng tái chế & thùng rác sau
+    'garbage-truck': svg(`
+      <ellipse cx="122" cy="164" rx="98" ry="7" fill="#e2e8f0"/>
+      <path d="M76,44 L172,44 L192,68 L192,126 L76,126 Z" fill="#16a34a"/>
+      <path d="M172,44 L192,68 L192,126 L172,126 Z" fill="#15803d"/>
+      <circle cx="126" cy="85" r="22" fill="#dcfce7"/>
+      <text x="126" y="96" text-anchor="middle" font-size="30" font-weight="700" fill="#15803d">♻</text>
+      <path d="M20,126 L20,88 Q20,76 32,72 L42,54 Q47,48 56,48 L72,48 L72,126 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M32,74 L43,56 L65,56 L65,74 Z" fill="#bae6fd"/>
+      <rect x="48" y="39" width="12" height="8" rx="4" fill="#f59e0b"/>
+      <g transform="rotate(-18 206 102)">
+        <rect x="196" y="78" width="24" height="36" rx="3" fill="#64748b"/>
+        <rect x="193" y="73" width="30" height="6" rx="2" fill="#475569"/>
+      </g>
+      <line x1="188" y1="96" x2="202" y2="96" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+      <rect x="18" y="124" width="178" height="11" rx="5" fill="#334155"/>
+      <g fill="#1e293b"><circle cx="48" cy="140" r="20"/><circle cx="132" cy="140" r="20"/><circle cx="172" cy="140" r="20"/></g>
+      <g fill="#cbd5e1"><circle cx="48" cy="140" r="9"/><circle cx="132" cy="140" r="9"/><circle cx="172" cy="140" r="9"/></g>
+    `),
+
+    // Xe quét đường có chổi tròn xoay & tia nước sạch phố
+    'street-sweeper': svg(`
+      <rect x="14" y="154" width="212" height="12" rx="6" fill="#94a3b8"/>
+      <g stroke="#0ea5e9" stroke-width="3" stroke-linecap="round">
+        <ellipse cx="34" cy="148" rx="18" ry="8" fill="#bae6fd"/>
+        <line x1="18" y1="148" x2="50" y2="148"/><line x1="24" y1="143" x2="44" y2="153"/><line x1="24" y1="153" x2="44" y2="143"/>
+        <ellipse cx="116" cy="148" rx="20" ry="8" fill="#bae6fd"/>
+        <line x1="98" y1="148" x2="134" y2="148"/><line x1="104" y1="143" x2="128" y2="153"/><line x1="104" y1="153" x2="128" y2="143"/>
+      </g>
+      <line x1="48" y1="126" x2="34" y2="145" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+      <path d="M90,48 L198,48 Q208,48 208,58 L208,124 L90,124 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+      <rect x="92" y="96" width="115" height="14" fill="#0284c7"/>
+      <rect x="92" y="110" width="115" height="8" fill="#f97316"/>
+      <path d="M34,124 L34,76 Q34,54 54,54 L86,54 L86,124 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M40,94 L40,74 Q40,62 54,62 L78,62 L78,94 Z" fill="#7dd3fc"/>
+      <rect x="58" y="43" width="14" height="9" rx="4" fill="#f97316"/>
+      <circle cx="18" cy="138" r="3" fill="#38bdf8"/><circle cx="24" cy="130" r="2.5" fill="#38bdf8"/>
+      <path d="M218,136 L221,143 L228,146 L221,149 L218,156 L215,149 L208,146 L215,143 Z" fill="#fbbf24"/>
+      <g fill="#1e293b"><circle cx="68" cy="138" r="19"/><circle cx="174" cy="138" r="19"/></g>
+      <g fill="#e2e8f0"><circle cx="68" cy="138" r="9"/><circle cx="174" cy="138" r="9"/></g>
+    `),
+
+    // Xe trộn bê tông bồn xoay sọc vàng xanh
+    'cement-mixer': svg(`
+      <ellipse cx="120" cy="164" rx="98" ry="7" fill="#e2e8f0"/>
+      <path d="M188,74 L204,74 L204,126 L188,126 Z" fill="#475569"/>
+      <line x1="198" y1="88" x2="220" y2="106" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+      <g transform="rotate(-15 138 82)">
+        <ellipse cx="138" cy="82" rx="56" ry="37" fill="#fbbf24" stroke="#d97706" stroke-width="3"/>
+        <path d="M108,49 Q124,82 108,115 L126,118 Q142,82 126,46 Z" fill="#2563eb"/>
+        <path d="M148,47 Q164,82 148,117 L164,113 Q180,82 164,51 Z" fill="#2563eb"/>
+      </g>
+      <path d="M20,126 L20,90 Q20,78 32,74 L44,54 Q49,48 58,48 L74,48 L74,126 Z" fill="#f97316"/>
+      <path d="M34,76 L45,56 L66,56 L66,76 Z" fill="#bae6fd"/>
+      <rect x="18" y="124" width="190" height="11" rx="5" fill="#334155"/>
+      <g fill="#1e293b"><circle cx="48" cy="140" r="20"/><circle cx="138" cy="140" r="20"/><circle cx="178" cy="140" r="20"/></g>
+      <g fill="#cbd5e1"><circle cx="48" cy="140" r="9"/><circle cx="138" cy="140" r="9"/><circle cx="178" cy="140" r="9"/></g>
+    `),
+
+    // Xe tải bánh khổng lồ (Monster truck)
+    'monster-truck': svg(`
+      <ellipse cx="120" cy="168" rx="102" ry="8" fill="#e2e8f0"/>
+      <line x1="68" y1="74" x2="68" y2="126" stroke="#facc15" stroke-width="9" stroke-dasharray="5 4"/>
+      <line x1="172" y1="74" x2="172" y2="126" stroke="#facc15" stroke-width="9" stroke-dasharray="5 4"/>
+      <line x1="68" y1="126" x2="120" y2="86" stroke="#475569" stroke-width="6"/>
+      <line x1="172" y1="126" x2="120" y2="86" stroke="#475569" stroke-width="6"/>
+      <path d="M34,76 L34,52 Q34,44 44,44 L82,44 L98,24 L152,24 L164,44 L206,44 Q212,44 212,52 L212,76 Z" fill="#dc2626"/>
+      <path d="M102,30 L146,30 L155,46 L92,46 Z" fill="#7dd3fc"/>
+      <path d="M44,60 L118,52 L110,64 L176,56 L124,72 L130,62 Z" fill="#facc15"/>
+      <g fill="#1e293b" stroke="#0f172a" stroke-width="4" stroke-dasharray="12 6">
+        <circle cx="68" cy="126" r="38"/><circle cx="172" cy="126" r="38"/>
+      </g>
+      <g fill="#334155"><circle cx="68" cy="126" r="26"/><circle cx="172" cy="126" r="26"/></g>
+      <g fill="#ef4444"><circle cx="68" cy="126" r="14"/><circle cx="172" cy="126" r="14"/></g>
+      <g fill="#fde047"><circle cx="68" cy="126" r="6"/><circle cx="172" cy="126" r="6"/></g>
+    `),
+
+    // Máy xúc có cần gàu khớp gập múc đất
+    excavator: svg(`
+      <ellipse cx="120" cy="166" rx="102" ry="7" fill="#e2e8f0"/>
+      <path d="M174,162 Q202,130 228,162 Z" fill="#92400e"/>
+      <rect x="24" y="128" width="104" height="30" rx="15" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+      <circle cx="44" cy="143" r="8" fill="#fbbf24"/><circle cx="76" cy="143" r="7" fill="#94a3b8"/><circle cx="108" cy="143" r="8" fill="#fbbf24"/>
+      <rect x="64" y="120" width="24" height="10" fill="#475569"/>
+      <path d="M28,120 L28,84 Q28,74 38,74 L70,74 L76,58 L118,58 Q124,58 124,66 L124,120 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+      <rect x="80" y="65" width="36" height="32" rx="5" fill="#7dd3fc"/>
+      <path d="M116,88 L160,32 L172,38 L128,98 Z" fill="#fbbf24" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M158,34 L172,34 L204,104 L192,108 Z" fill="#fbbf24" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+      <line x1="126" y1="68" x2="150" y2="42" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M192,102 L222,106 Q224,134 196,138 L188,144 L190,135 L182,139 L185,130 L178,132 L184,122 Z" fill="#334155"/>
+      <circle cx="164" cy="36" r="5" fill="#475569"/><circle cx="198" cy="106" r="5" fill="#475569"/>
+    `),
+
+    // Máy ủi bánh xích có lưỡi ủi lớn phía trước
+    bulldozer: svg(`
+      <ellipse cx="122" cy="166" rx="102" ry="7" fill="#e2e8f0"/>
+      <path d="M12,160 Q30,118 52,160 Z" fill="#92400e"/>
+      <line x1="54" y1="134" x2="104" y2="134" stroke="#d97706" stroke-width="10" stroke-linecap="round"/>
+      <line x1="56" y1="106" x2="88" y2="120" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+      <path d="M58,76 L44,76 Q32,116 44,156 L60,156 L54,116 Z" fill="#fbbf24" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="92" y="48" width="9" height="32" rx="3" fill="#334155"/>
+      <path d="M78,122 L78,80 Q78,72 88,72 L134,72 L134,44 L192,44 Q198,44 198,52 L198,122 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+      <rect x="142" y="52" width="46" height="40" rx="5" fill="#7dd3fc"/>
+      <path d="M198,108 L216,118 L212,148" fill="none" stroke="#475569" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M84,158 L194,158 Q210,158 202,138 L182,114 Q174,106 162,114 L84,132 Q68,144 84,158 Z" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+      <circle cx="174" cy="126" r="10" fill="#fbbf24"/><circle cx="96" cy="144" r="9" fill="#fbbf24"/><circle cx="136" cy="144" r="8" fill="#94a3b8"/><circle cx="178" cy="146" r="9" fill="#fbbf24"/>
+    `),
+
+    // Xe lu với quả lu sắt tròn khổng lồ phía trước
+    'road-roller': svg(`
+      <rect x="14" y="156" width="212" height="12" rx="6" fill="#64748b"/>
+      <rect x="102" y="50" width="8" height="34" rx="3" fill="#334155"/>
+      <circle cx="106" cy="38" r="6" fill="#cbd5e1"/><circle cx="116" cy="28" r="8" fill="#e2e8f0"/>
+      <rect x="126" y="34" width="66" height="9" rx="4" fill="#d97706"/>
+      <line x1="134" y1="43" x2="134" y2="82" stroke="#475569" stroke-width="5"/>
+      <line x1="184" y1="43" x2="184" y2="82" stroke="#475569" stroke-width="5"/>
+      <line x1="145" y1="82" x2="155" y2="66" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+      <rect x="164" y="64" width="16" height="18" rx="4" fill="#334155"/>
+      <path d="M90,130 L90,88 Q90,78 102,78 L202,78 Q210,78 210,88 L210,130 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+      <circle cx="58" cy="122" r="36" fill="#94a3b8" stroke="#475569" stroke-width="5"/>
+      <circle cx="58" cy="122" r="24" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+      <path d="M96,96 L58,96 L58,122" fill="none" stroke="#fbbf24" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="58" cy="122" r="9" fill="#334155"/>
+      <circle cx="176" cy="128" r="29" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+      <circle cx="176" cy="128" r="14" fill="#fbbf24"/>
+    `),
+
+    // Cần cẩu vươn tay cần dài nâng dầm thép
+    crane: svg(`
+      <ellipse cx="116" cy="166" rx="98" ry="6" fill="#e2e8f0"/>
+      <line x1="202" y1="26" x2="202" y2="96" stroke="#475569" stroke-width="3"/>
+      <rect x="195" y="92" width="14" height="14" rx="3" fill="#f59e0b" stroke="#1e293b" stroke-width="2"/>
+      <path d="M202,106 L202,113 Q202,120 196,120" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+      <rect x="174" y="120" width="54" height="12" rx="2" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+      <line x1="106" y1="104" x2="142" y2="66" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+      <path d="M78,104 L198,18 L206,26 L90,114 Z" fill="#fbbf24" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="66" y="76" width="44" height="44" rx="6" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+      <rect x="74" y="83" width="26" height="20" rx="3" fill="#7dd3fc"/>
+      <path d="M16,134 L16,102 Q16,92 26,92 L58,92 L58,134 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+      <rect x="22" y="98" width="24" height="16" rx="3" fill="#bae6fd"/>
+      <rect x="14" y="128" width="144" height="12" rx="5" fill="#334155"/>
+      <g fill="#1e293b"><circle cx="40" cy="145" r="17"/><circle cx="94" cy="145" r="17"/><circle cx="134" cy="145" r="17"/></g>
+      <g fill="#fbbf24"><circle cx="40" cy="145" r="8"/><circle cx="94" cy="145" r="8"/><circle cx="134" cy="145" r="8"/></g>
+    `),
+
+    // Xe ba bánh trẻ em (Tricycle) có bàn đạp & giỏ đồ chơi
+    tricycle: svg(`
+      <ellipse cx="118" cy="166" rx="90" ry="7" fill="#e2e8f0"/>
+      <circle cx="68" cy="128" r="22" fill="#334155"/><circle cx="68" cy="128" r="11" fill="#7dd3fc"/>
+      <rect x="26" y="84" width="38" height="26" rx="5" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+      <path d="M52,138 L98,94 L154,74" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="144" y1="40" x2="174" y2="132" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+      <line x1="128" y1="40" x2="156" y2="40" stroke="#2563eb" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="156" cy="31" r="6" fill="#fbbf24"/>
+      <rect x="78" y="78" width="36" height="13" rx="6" fill="#2563eb"/>
+      <circle cx="50" cy="138" r="25" fill="#1e293b"/><circle cx="50" cy="138" r="13" fill="#38bdf8"/>
+      <circle cx="174" cy="130" r="33" fill="#1e293b"/><circle cx="174" cy="130" r="19" fill="#fde047"/>
+      <circle cx="174" cy="130" r="6" fill="#ef4444"/>
+      <line x1="174" y1="130" x2="192" y2="144" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+      <rect x="184" y="141" width="16" height="7" rx="3" fill="#2563eb"/>
+    `),
+
+    // Xe scooter điện có đèn pha LED & ký hiệu tia sét pin
+    'electric-scooter': svg(`
+      <ellipse cx="120" cy="166" rx="88" ry="6" fill="#e2e8f0"/>
+      <polygon points="164,50 226,34 226,70" fill="#fef08a" opacity="0.75"/>
+      <circle cx="56" cy="140" r="23" fill="#1e293b"/><circle cx="56" cy="140" r="11" fill="#06b6d4"/>
+      <circle cx="184" cy="140" r="23" fill="#1e293b"/><circle cx="184" cy="140" r="11" fill="#06b6d4"/>
+      <path d="M36,124 Q56,108 76,132" fill="none" stroke="#0891b2" stroke-width="7" stroke-linecap="round"/>
+      <rect x="56" y="130" width="114" height="16" rx="8" fill="#1e293b" stroke="#06b6d4" stroke-width="3"/>
+      <line x1="164" y1="134" x2="148" y2="34" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+      <line x1="132" y1="34" x2="162" y2="34" stroke="#06b6d4" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="160" cy="50" r="6" fill="#fde047" stroke="#475569" stroke-width="2"/>
+      <circle cx="114" cy="102" r="17" fill="#22c55e"/>
+      <polygon points="117,89 106,104 114,104 111,115 123,100 115,100" fill="#fef08a"/>
+    `),
+
+    // Tàu ngầm vàng có kính tiềm vọng, ô cửa tròn & bong bóng dưới biển
+    submarine: svg(`
+      <ellipse cx="120" cy="108" rx="104" ry="70" fill="#e0f2fe"/>
+      <rect x="22" y="96" width="16" height="32" rx="4" fill="#ef4444"/>
+      <ellipse cx="20" cy="96" rx="5" ry="13" fill="#f97316"/><ellipse cx="20" cy="128" rx="5" ry="13" fill="#f97316"/>
+      <path d="M118,56 L118,26 L138,26" fill="none" stroke="#ca8a04" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="141" cy="26" r="6" fill="#38bdf8" stroke="#ca8a04" stroke-width="3"/>
+      <rect x="94" y="54" width="50" height="30" rx="12" fill="#eab308" stroke="#ca8a04" stroke-width="3"/>
+      <ellipse cx="122" cy="112" rx="80" ry="38" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+      <g fill="#7dd3fc" stroke="#ca8a04" stroke-width="4">
+        <circle cx="82" cy="112" r="12"/><circle cx="122" cy="112" r="12"/><circle cx="162" cy="112" r="12"/>
+      </g>
+      <circle cx="36" cy="68" r="7" fill="#ffffff" opacity="0.8"/><circle cx="52" cy="52" r="5" fill="#ffffff" opacity="0.8"/><circle cx="194" cy="64" r="6" fill="#ffffff" opacity="0.8"/>
+    `),
+
+    // Máy bay chiến đấu phản lực cánh tam giác & lửa đuôi
+    'fighter-jet': svg(`
+      <g transform="rotate(-16 120 96)">
+        <path d="M6,96 L38,86 L34,96 L38,106 Z" fill="#f97316"/>
+        <path d="M18,96 L38,91 L38,101 Z" fill="#fef08a"/>
+        <polygon points="82,96 58,42 84,42 136,96" fill="#64748b"/>
+        <polygon points="82,96 58,150 84,150 136,96" fill="#475569"/>
+        <polygon points="40,92 26,62 56,88" fill="#334155"/>
+        <polygon points="40,100 26,130 56,104" fill="#334155"/>
+        <path d="M36,86 L156,82 L226,96 L156,110 L36,106 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <polygon points="196,90 226,96 196,102" fill="#334155"/>
+        <ellipse cx="152" cy="92" rx="24" ry="8" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+        <circle cx="84" cy="62" r="8" fill="#ef4444"/><circle cx="84" cy="62" r="4" fill="#fef08a"/>
+        <circle cx="84" cy="130" r="8" fill="#ef4444"/><circle cx="84" cy="130" r="4" fill="#fef08a"/>
+      </g>
+    `),
+
+    // Khinh khí cầu nhiều màu có giỏ mây & ngọn lửa
+    'hot-air-balloon': svg(`
+      <g fill="#e0f2fe">
+        <circle cx="42" cy="62" r="14"/><circle cx="56" cy="62" r="18"/><circle cx="70" cy="64" r="12"/>
+        <circle cx="182" cy="112" r="13"/><circle cx="196" cy="110" r="16"/><circle cx="210" cy="114" r="11"/>
+      </g>
+      <line x1="104" y1="126" x2="108" y2="148" stroke="#64748b" stroke-width="3"/>
+      <line x1="136" y1="126" x2="132" y2="148" stroke="#64748b" stroke-width="3"/>
+      <path d="M120,130 Q127,140 120,146 Q113,140 120,130 Z" fill="#f97316"/>
+      <path d="M120,14 C64,14 58,86 98,126 L142,126 C182,86 176,14 120,14 Z" fill="#ef4444"/>
+      <path d="M120,14 C84,14 80,86 106,126 L134,126 C160,86 156,14 120,14 Z" fill="#facc15"/>
+      <path d="M120,14 C104,14 102,86 113,126 L127,126 C138,86 136,14 120,14 Z" fill="#0ea5e9"/>
+      <rect x="96" y="122" width="48" height="7" rx="3" fill="#b91c1c"/>
+      <rect x="102" y="148" width="36" height="28" rx="6" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+      <line x1="102" y1="158" x2="138" y2="158" stroke="#fde68a" stroke-width="2"/>
+      <line x1="102" y1="167" x2="138" y2="167" stroke="#fde68a" stroke-width="2"/>
+    `),
+
+    // Máy bay không người lái (Drone / Flycam 4 cánh quạt + camera)
+    drone: svg(`
+      <g fill="#bae6fd" stroke="#0284c7" stroke-width="2" opacity="0.85">
+        <ellipse cx="46" cy="54" rx="34" ry="8"/><ellipse cx="194" cy="54" rx="34" ry="8"/>
+        <ellipse cx="38" cy="100" rx="32" ry="8"/><ellipse cx="202" cy="100" rx="32" ry="8"/>
+      </g>
+      <g stroke="#475569" stroke-width="7" stroke-linecap="round">
+        <line x1="120" y1="88" x2="46" y2="62"/><line x1="120" y1="88" x2="194" y2="62"/>
+        <line x1="120" y1="92" x2="38" y2="108"/><line x1="120" y1="92" x2="202" y2="108"/>
+      </g>
+      <path d="M88,104 L76,148 M152,104 L164,148 M68,148 L88,148 M152,148 L172,148" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#1e293b">
+        <rect x="38" y="54" width="16" height="14" rx="4"/><rect x="186" y="54" width="16" height="14" rx="4"/>
+        <rect x="30" y="100" width="16" height="14" rx="4"/><rect x="194" y="100" width="16" height="14" rx="4"/>
+      </g>
+      <ellipse cx="120" cy="90" rx="38" ry="18" fill="#f8fafc" stroke="#0284c7" stroke-width="3"/>
+      <circle cx="102" cy="88" r="4" fill="#22c55e"/><circle cx="138" cy="88" r="4" fill="#ef4444"/>
+      <circle cx="120" cy="122" r="16" fill="#334155"/>
+      <circle cx="120" cy="122" r="9" fill="#38bdf8"/><circle cx="117" cy="119" r="3" fill="#ffffff"/>
+    `),
+
+    // Rùa biển có chân chèo dài bơi dưới đại dương (khác hẳn rùa cạn Tortoise)
+    'sea-turtle': svg(`
+      <ellipse cx="120" cy="96" rx="104" ry="74" fill="#e0f2fe"/>
+      <circle cx="44" cy="52" r="6" fill="#ffffff" opacity="0.8"/><circle cx="192" cy="136" r="7" fill="#ffffff" opacity="0.8"/><circle cx="180" cy="44" r="5" fill="#ffffff" opacity="0.8"/>
+      <g transform="rotate(-14 118 98)">
+        <path d="M114,66 C126,18 158,20 144,66 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+        <path d="M114,130 C126,178 158,176 144,130 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+        <ellipse cx="56" cy="76" rx="18" ry="9" transform="rotate(-25 56 76)" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+        <ellipse cx="56" cy="120" rx="18" ry="9" transform="rotate(25 56 120)" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+        <circle cx="178" cy="98" r="20" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+        <circle cx="184" cy="91" r="4.5" fill="#0f172a"/><circle cx="185.5" cy="89.5" r="1.5" fill="#ffffff"/>
+        <path d="M178,104 Q186,109 192,103" fill="none" stroke="#14532d" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="110" cy="98" rx="52" ry="38" fill="#16a34a" stroke="#14532d" stroke-width="4"/>
+        <polygon points="94,82 126,82 136,98 126,114 94,114 84,98" fill="#15803d" stroke="#86efac" stroke-width="3"/>
+        <line x1="94" y1="82" x2="82" y2="66" stroke="#86efac" stroke-width="3"/><line x1="126" y1="82" x2="138" y2="66" stroke="#86efac" stroke-width="3"/>
+        <line x1="94" y1="114" x2="82" y2="130" stroke="#86efac" stroke-width="3"/><line x1="126" y1="114" x2="138" y2="130" stroke="#86efac" stroke-width="3"/>
+      </g>
+    `),
+
+    // Sao biển cam hồng mũm mĩm dưới biển (khác ngôi sao vàng trên trời)
+    starfish: svg(`
+      <ellipse cx="120" cy="98" rx="98" ry="74" fill="#e0f2fe"/>
+      <circle cx="48" cy="56" r="6" fill="#ffffff" opacity="0.85"/><circle cx="192" cy="64" r="5" fill="#ffffff" opacity="0.85"/>
+      <path d="M120,22 L140,68 L190,74 L152,108 L163,158 L120,133 L77,158 L88,108 L50,74 L100,68 Z"
+        fill="#fb7185" stroke="#f43f5e" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="#fecdd3">
+        <circle cx="120" cy="40" r="4"/><circle cx="120" cy="54" r="4"/>
+        <circle cx="172" cy="79" r="4"/><circle cx="157" cy="83" r="4"/>
+        <circle cx="152" cy="143" r="4"/><circle cx="143" cy="130" r="4"/>
+        <circle cx="88" cy="143" r="4"/><circle cx="97" cy="130" r="4"/>
+        <circle cx="68" cy="79" r="4"/><circle cx="83" cy="83" r="4"/>
+      </g>
+      <circle cx="107" cy="92" r="5.5" fill="#1e293b"/><circle cx="133" cy="92" r="5.5" fill="#1e293b"/>
+      <circle cx="109" cy="90" r="2" fill="#ffffff"/><circle cx="135" cy="90" r="2" fill="#ffffff"/>
+      <ellipse cx="98" cy="102" rx="5" ry="3" fill="#fda4af"/><ellipse cx="142" cy="102" rx="5" ry="3" fill="#fda4af"/>
+      <path d="M111,105 Q120,114 129,105" fill="none" stroke="#881337" stroke-width="3" stroke-linecap="round"/>
+    `)
+  };
+})();
+
 function renderCurrentCard() {
   stopActiveAudio();
   const deck = state.decks.find((d) => d.id === state.currentDeckId);
@@ -1948,9 +2285,11 @@ function renderCurrentCard() {
   currentDeckNameEl.textContent = `${deck.icon || ''} ${deck.nameVi}`;
   cardCounterEl.textContent = `${state.currentCardIndex + 1} / ${deck.cards.length}`;
 
-  // Mặt trước: Hình ảnh hoặc Emoji
+  // Mặt trước: Ảnh upload -> Hình minh họa SVG đặc trưng -> Emoji
   if (card.image) {
     cardVisualEl.innerHTML = `<img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.en)}" />`;
+  } else if (CARD_ART[card.id]) {
+    cardVisualEl.innerHTML = CARD_ART[card.id];
   } else {
     cardVisualEl.innerHTML = `<span class="card-emoji">${escapeHtml(card.emoji || '🖼️')}</span>`;
   }
